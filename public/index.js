@@ -2,13 +2,73 @@
 var CLOAK_DEFAULTS = { title: 'Pysium', favicon: '/favicon.ico' };
 var SEARCH_ENGINE  = localStorage.getItem('pysium_engine') || 'https://www.google.com/search?q=%s';
 var PANIC_URL      = localStorage.getItem('pysium_panic')  || 'https://classroom.google.com';
-var cloakEnabled   = true;
+var SUGGEST_ON     = localStorage.getItem('pysium_suggest') !== '0';
+var cloak          = { enabled: true, auto: false, title: '', favicon: '' };
 var tabs           = [];
 var activeTabId    = null;
 var _tid           = 0;
 
+// [name, url, icon file in /icons]
+var SHORTCUTS = [
+  ['YouTube',      'https://www.youtube.com',         'youtube'],
+  ['Reddit',       'https://www.reddit.com',          'reddit'],
+  ['X',            'https://x.com',                   'x'],
+  ['Discord',      'https://discord.com/app',         'discord'],
+  ['Instagram',    'https://www.instagram.com',       'instagram'],
+  ['TikTok',       'https://www.tiktok.com',          'tiktok'],
+  ['Roblox',       'https://www.roblox.com',          'roblox'],
+  ['Snapchat',     'https://web.snapchat.com',        'snapchat'],
+  ['WhatsApp',     'https://web.whatsapp.com',        'whatsapp'],
+  ['ChatGPT',      'https://chatgpt.com',             'chatgpt'],
+  ['Spotify',      'https://open.spotify.com',        'spotify'],
+  ['Telegram',     'https://web.telegram.org',        'telegram'],
+  ['WeChat',       'https://web.wechat.com',          'wechat'],
+  ['GitHub',       'https://github.com',              'github'],
+  ['Claude',       'https://claude.ai',               'claude'],
+  ['CoolMathGames','https://www.coolmathgames.com',   'coolmathgames'],
+  ['Lemon8',       'https://www.lemon8-app.com',      'lemon8'],
+  ['Temu',         'https://www.temu.com',            'temu'],
+  ['Amazon',       'https://www.amazon.com',          'amazon'],
+  ['Kakobuy',      'https://www.kakobuy.com',         'kakobuy'],
+  ['Gemini',       'https://gemini.google.com',       'gemini']
+];
+
+// cloak presets: tab title + icon (same-origin svg, so it can't be blocked)
+var PRESETS = [
+  { name: 'Google Drive', title: 'Google Drive',  icon: 'drive' },
+  { name: 'Canvas',       title: 'Canvas',        icon: 'canvas' },
+  { name: 'Classroom',    title: 'Classroom',     icon: 'classroom' },
+  { name: 'Google Docs',  title: 'Google Docs',   icon: 'docs' },
+  { name: 'Slides',       title: 'Slides',        icon: 'slides' }
+];
+
+function $(id) { return document.getElementById(id); }
+
+// ── EARLY CLOAK (before anything slow runs) ───────────────────────────
+function setFavicon(href) {
+  var old  = $('cloak-favicon');
+  var link = document.createElement('link');
+  link.id = 'cloak-favicon'; link.rel = 'icon'; link.href = href;
+  if (old) old.remove();            // swapping the element makes browsers re-read the icon
+  document.head.appendChild(link);
+}
+function applyCloak(title, fav) {
+  document.title = title || CLOAK_DEFAULTS.title;
+  setFavicon(fav || CLOAK_DEFAULTS.favicon);
+}
+function readCloakStore() {
+  try {
+    var s = JSON.parse(localStorage.getItem('pysium_cloak') || '{}');
+    cloak.enabled = s.enabled !== false;
+    cloak.auto    = s.autoBlank === true;   // new meaning, so it starts off
+    cloak.title   = s.title   || '';
+    cloak.favicon = s.favicon || '';
+  } catch (e) {}
+}
+readCloakStore();
+if (cloak.enabled && (cloak.title || cloak.favicon)) applyCloak(cloak.title, cloak.favicon);
+
 // ── SCRAMJET INIT ─────────────────────────────────────────────────────
-// Files confirmed 200 on this server: scramjet.all.js, scramjet.wasm.wasm, libcurl
 var scramjet   = null;
 var connection = null;
 var wispUrl    = (location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host + '/wisp/';
@@ -35,37 +95,305 @@ try {
   scramjet.init();
   navigator.serviceWorker.register('/sw.js');
   connection = new BareMux.BareMuxConnection('/baremux/worker.js');
-  // Pre-warm transport
   ensureTransport();
   console.log('[pysium] scramjet ready');
-} catch(e) {
+} catch (e) {
   console.error('[pysium] scramjet init failed:', e.message);
 }
 
 // ── URL HELPERS ───────────────────────────────────────────────────────
 function isURL(s) {
   try { var u = new URL(s); return u.protocol === 'http:' || u.protocol === 'https:'; }
-  catch(e) { return false; }
+  catch (e) { return false; }
+}
+function isSearchInput(raw) {
+  raw = (raw || '').trim();
+  if (isURL(raw)) return false;
+  if (raw.indexOf(' ') < 0 && raw.indexOf('.') >= 0 && isURL('https://' + raw)) return false;
+  return true;
 }
 function resolveInput(raw) {
   raw = (raw || '').trim();
   if (!raw) return null;
   if (isURL(raw)) return raw;
-  if (raw.indexOf(' ') < 0 && raw.indexOf('.') >= 0) {
-    var a = 'https://' + raw;
-    if (isURL(a)) return a;
-  }
+  if (!isSearchInput(raw)) return 'https://' + raw;
   return SEARCH_ENGINE.replace('%s', encodeURIComponent(raw));
 }
+function stripUrl(u) { return u.replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, ''); }
+function hostOf(u)   { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+function absoluteUrl(u) { try { return new URL(u, location.href).href; } catch (e) { return u; } }
+
+// the proxied address of a page: <this site>/scramjet/<encoded url>
+function proxiedLink(url) {
+  var path;
+  try { path = scramjet.encodeUrl(url); }
+  catch (e) { path = '/scramjet/' + encodeURIComponent(url); }
+  return location.origin + path;
+}
+
+// ── HISTORY (what autofill remembers) ─────────────────────────────────
+var HIST_KEY = 'pysium_history';
+var hist = (function() {
+  try {
+    var h = JSON.parse(localStorage.getItem(HIST_KEY) || '{}');
+    return { pages: h.pages || {}, searches: h.searches || {} };
+  } catch (e) { return { pages: {}, searches: {} }; }
+})();
+
+function prune(map, max) {
+  var keys = Object.keys(map);
+  if (keys.length <= max) return;
+  keys.sort(function(a, b) { return map[a].l - map[b].l; });
+  for (var i = 0; i < keys.length - max; i++) delete map[keys[i]];
+}
+function saveHist() {
+  prune(hist.pages, 600); prune(hist.searches, 200);
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } catch (e) {}
+}
+var SEARCH_PAGE = /^https?:\/\/(www\.)?(google\.[a-z.]+\/search|duckduckgo\.com\/\?|search\.brave\.com\/search|bing\.com\/search)/i;
+
+function recordVisit(url, title) {
+  if (!isURL(url) || SEARCH_PAGE.test(url)) return;
+  var key = url.split('#')[0];
+  var p   = hist.pages[key] || (hist.pages[key] = { t: '', c: 0, l: 0 });
+  var now = Date.now();
+  if (now - p.l > 4000) p.c++;
+  p.l = now;
+  if (title) p.t = title;
+  saveHist();
+}
+function recordSearch(q) {
+  q = q.trim().toLowerCase();
+  if (!q) return;
+  var s = hist.searches[q] || (hist.searches[q] = { c: 0, l: 0 });
+  s.c++; s.l = Date.now();
+  saveHist();
+}
+function noteTitle(url, title) {
+  var p = hist.pages[(url || '').split('#')[0]];
+  if (p && title && p.t !== title) { p.t = title; saveHist(); }
+}
+function frecency(p) {
+  var days = (Date.now() - p.l) / 864e5;
+  return p.c / (1 + days * 0.15);
+}
+
+// Chrome-style inline completion: returns the text to append, or null
+function inlineCompletion(typed) {
+  var t = typed.toLowerCase();
+  if (!t || /\s/.test(t) || /^https?:/.test(t)) return null;
+  t = t.replace(/^www\./, '');
+  if (!t) return null;
+  var withPath = t.indexOf('/') >= 0;
+  var score = {};
+  Object.keys(hist.pages).forEach(function(u) {
+    var p = hist.pages[u];
+    var cand = withPath ? stripUrl(u) : hostOf(u);
+    if (cand.toLowerCase().indexOf(t) === 0 && cand.length > t.length) {
+      score[cand] = (score[cand] || 0) + frecency(p);
+    }
+  });
+  var best = null, top = 0;
+  Object.keys(score).forEach(function(k) { if (score[k] > top) { top = score[k]; best = k; } });
+  return best ? best.slice(t.length) : null;
+}
+
+function localItems(q) {
+  var toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!toks.length) return [];
+  var pages = [];
+  Object.keys(hist.pages).forEach(function(u) {
+    var p = hist.pages[u];
+    var disp = stripUrl(u).toLowerCase();
+    var hay  = disp + ' ' + (p.t || '').toLowerCase();
+    for (var i = 0; i < toks.length; i++) if (hay.indexOf(toks[i]) < 0) return;
+    var s = frecency(p);
+    if (disp.indexOf(toks[0]) === 0 || hostOf(u).indexOf(toks[0]) === 0) s *= 3;
+    pages.push({ type: 'page', value: u, fill: stripUrl(u), main: stripUrl(u), sub: p.t, s: s });
+  });
+  pages.sort(function(a, b) { return b.s - a.s; });
+
+  var searches = [];
+  Object.keys(hist.searches).forEach(function(k) {
+    if (k.indexOf(q.toLowerCase()) < 0 || k === q.toLowerCase()) return;
+    var s = hist.searches[k];
+    searches.push({ type: 'recent', value: k, fill: k, main: k, s: frecency(s) + (k.indexOf(q.toLowerCase()) === 0 ? 5 : 0) });
+  });
+  searches.sort(function(a, b) { return b.s - a.s; });
+  return pages.slice(0, 4).concat(searches.slice(0, 2));
+}
+function recentItems() {
+  return Object.keys(hist.pages)
+    .map(function(u) { var p = hist.pages[u]; return { type: 'page', value: u, fill: stripUrl(u), main: stripUrl(u), sub: p.t, s: frecency(p) }; })
+    .sort(function(a, b) { return b.s - a.s; })
+    .slice(0, 6);
+}
+
+// ── SEARCH SUGGESTIONS ────────────────────────────────────────────────
+var SUGGEST_ENDPOINTS = {
+  'https://www.google.com/search?q=%s':  'https://suggestqueries.google.com/complete/search?client=firefox&q=%s',
+  'https://duckduckgo.com/?q=%s':        'https://duckduckgo.com/ac/?type=list&q=%s',
+  'https://search.brave.com/search?q=%s':'https://search.brave.com/api/suggest?q=%s',
+  'https://www.bing.com/search?q=%s':    'https://api.bing.com/osjson.aspx?query=%s'
+};
+var sgCache = {};
+var bareClient = null;
+
+// goes through the proxy transport so there are no CORS problems
+function getJSON(url) {
+  var viaProxy = function() {
+    if (!bareClient && window.BareMux && BareMux.BareClient) bareClient = new BareMux.BareClient('/baremux/worker.js');
+    if (!bareClient) return Promise.reject(new Error('no client'));
+    return ensureTransport().then(function() { return bareClient.fetch(url); }).then(function(r) { return r.json(); });
+  };
+  return viaProxy().catch(function() { return fetch(url).then(function(r) { return r.json(); }); });
+}
+function withTimeout(p, ms) {
+  return new Promise(function(resolve, reject) {
+    var t = setTimeout(function() { reject(new Error('timeout')); }, ms);
+    p.then(function(v) { clearTimeout(t); resolve(v); }, function(e) { clearTimeout(t); reject(e); });
+  });
+}
+function parseSuggestions(j) {
+  var arr = Array.isArray(j) && Array.isArray(j[1]) ? j[1] : (Array.isArray(j) ? j : []);
+  return arr.map(function(x) { return typeof x === 'string' ? x : ((x && (x.phrase || x.q || x.text)) || ''); }).filter(Boolean);
+}
+function fetchSuggestions(q) {
+  var ep = SUGGEST_ENDPOINTS[SEARCH_ENGINE];
+  if (!ep) return Promise.resolve([]);
+  var url = ep.replace('%s', encodeURIComponent(q));
+  if (sgCache[url]) return Promise.resolve(sgCache[url]);
+  return withTimeout(getJSON(url), 3000).then(parseSuggestions).then(function(list) {
+    sgCache[url] = list; return list;
+  }).catch(function() { return []; });
+}
+function looksLikeUrl(q) {
+  return /^https?:\/\//i.test(q) || (!/\s/.test(q) && q.indexOf('.') > 0 && q.slice(-1) !== '.');
+}
+
+// ── AUTOFILL DROPDOWN ─────────────────────────────────────────────────
+var SG_ICON = {
+  page:   '<svg class="sg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
+  recent: '<svg class="sg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
+  search: '<svg class="sg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>'
+};
+var sg = { box: $('suggest-box'), items: [], idx: -1, owner: null, typed: '', seq: 0, timer: null };
+
+function positionSuggest() {
+  if (!sg.owner) return;
+  var r = sg.owner.wrap.getBoundingClientRect();
+  sg.box.style.left  = r.left + 'px';
+  sg.box.style.top   = (r.bottom + 6) + 'px';
+  sg.box.style.width = r.width + 'px';
+}
+function closeSuggest() {
+  sg.box.classList.remove('open');
+  sg.items = []; sg.idx = -1; sg.seq++;
+  clearTimeout(sg.timer);
+}
+function renderSuggest() {
+  sg.box.innerHTML = '';
+  if (!sg.items.length) { sg.box.classList.remove('open'); return; }
+  sg.items.forEach(function(it, i) {
+    var row = document.createElement('div');
+    row.className = 'sg-item' + (i === sg.idx ? ' sel' : '');
+    row.setAttribute('role', 'option');
+    row.innerHTML = SG_ICON[it.type];
+    var main = document.createElement('span');
+    main.className = 'sg-main'; main.textContent = it.main;
+    row.appendChild(main);
+    if (it.sub) {
+      var sub = document.createElement('span');
+      sub.className = 'sg-sub'; sub.textContent = it.sub;
+      row.appendChild(sub);
+    }
+    // mousedown (not click) so the input keeps focus
+    row.addEventListener('mousedown', function(e) { e.preventDefault(); pick(it); });
+    sg.box.appendChild(row);
+  });
+  positionSuggest();
+  sg.box.classList.add('open');
+}
+function pick(it) {
+  var owner = sg.owner;
+  closeSuggest();
+  if (owner) { owner.input.value = it.fill; owner.submit(it.value); }
+}
+function updateSuggest(q) {
+  var owner = sg.owner;
+  var seq = ++sg.seq;
+  var items = q ? localItems(q) : recentItems();
+  sg.items = items; sg.idx = -1; sg.typed = q;
+  renderSuggest();
+  clearTimeout(sg.timer);
+  if (!q || !SUGGEST_ON || looksLikeUrl(q)) return;
+  sg.timer = setTimeout(function() {
+    fetchSuggestions(q).then(function(list) {
+      if (seq !== sg.seq || sg.owner !== owner || !list.length) return;
+      var seen = {};
+      items.forEach(function(it) { seen[it.main.toLowerCase()] = 1; });
+      var extra = list.filter(function(s) { return !seen[s.toLowerCase()] && s.toLowerCase() !== q.toLowerCase(); })
+        .slice(0, Math.max(0, 8 - items.length))
+        .map(function(s) { return { type: 'search', value: s, fill: s, main: s }; });
+      var selected = sg.idx >= 0 ? sg.items[sg.idx] : null;
+      sg.items = items.concat(extra);
+      sg.idx = selected ? sg.items.indexOf(selected) : -1;
+      renderSuggest();
+    });
+  }, 130);
+}
+
+function attachSuggest(input, wrap, submit, selectOnFocus) {
+  var owner = { input: input, wrap: wrap, submit: submit };
+  var skipInline = false;
+
+  input.addEventListener('focus', function() {
+    sg.owner = owner;
+    if (selectOnFocus) setTimeout(function() { input.select(); }, 0);
+    if (!input.value) updateSuggest('');
+  });
+  input.addEventListener('blur', function() { if (sg.owner === owner) closeSuggest(); });
+  input.addEventListener('input', function(e) {
+    sg.owner = owner;
+    var typed = input.value;
+    if (!skipInline && e.inputType === 'insertText' && input.selectionStart === typed.length) {
+      var suf = inlineCompletion(typed);
+      if (suf) { input.value = typed + suf; input.setSelectionRange(typed.length, input.value.length); }
+    }
+    skipInline = false;
+    updateSuggest(typed);
+  });
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Backspace' || e.key === 'Delete') skipInline = true;
+    var open = sg.box.classList.contains('open') && sg.owner === owner && sg.items.length;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open) {
+      e.preventDefault();
+      var n = sg.items.length;
+      if (e.key === 'ArrowDown') sg.idx = sg.idx + 1 >= n ? -1 : sg.idx + 1;
+      else                       sg.idx = sg.idx - 1 < -1 ? n - 1 : sg.idx - 1;
+      input.value = sg.idx >= 0 ? sg.items[sg.idx].fill : sg.typed;
+      renderSuggest();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      var v = (open && sg.idx >= 0) ? sg.items[sg.idx].value : input.value;
+      closeSuggest();
+      input.blur();
+      submit(v);
+    } else if (e.key === 'Escape') {
+      if (open) { input.value = sg.typed; closeSuggest(); e.stopPropagation(); }
+    }
+  });
+}
+window.addEventListener('resize', positionSuggest);
 
 // ── VISIBILITY ────────────────────────────────────────────────────────
 function showHome() {
-  document.getElementById('home-page').style.display       = 'flex';
-  document.getElementById('frame-container').style.display = 'none';
+  $('home-page').style.display       = 'flex';
+  $('frame-container').style.display = 'none';
 }
 function showFrame() {
-  document.getElementById('home-page').style.display       = 'none';
-  document.getElementById('frame-container').style.display = 'flex';
+  $('home-page').style.display       = 'none';
+  $('frame-container').style.display = 'flex';
 }
 
 // ── TABS ──────────────────────────────────────────────────────────────
@@ -79,36 +407,34 @@ function createTab(url) {
       frame  = scramjet.createFrame();
       iframe = frame.frame;
       iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none;display:none;background:#fff';
-      document.getElementById('frame-container').appendChild(iframe);
+      $('frame-container').appendChild(iframe);
 
-      // urlchange — best way to track navigation in scramjet
       frame.addEventListener('urlchange', function(e) {
         var t = getTab(id);
         if (!t) return;
         var u = e.url || '';
         if (u && u !== t.url) {
-          // push history only if not a back/fwd navigation
           if (t.history[t.historyIdx] !== u) {
             t.history = t.history.slice(0, t.historyIdx + 1);
             t.history.push(u);
             t.historyIdx = t.history.length - 1;
           }
           t.url = u;
+          recordVisit(u);
           if (id === activeTabId) {
-            document.getElementById('address-bar').value = u;
+            $('address-bar').value = u;
             updateNavBtns();
           }
         }
-        // poll title/favicon right after url changes
         pollMeta(id);
       });
-    } catch(e) {
+    } catch (e) {
       console.warn('[pysium] createFrame:', e.message);
       frame = null; iframe = null;
     }
   }
 
-  tabs.push({ id:id, title:'New Tab', favicon:null, url:'', history:[], historyIdx:-1, frame:frame, iframe:iframe });
+  tabs.push({ id: id, title: 'New Tab', favicon: null, url: '', history: [], historyIdx: -1, frame: frame, iframe: iframe });
   renderTabs();
   switchTab(id);
   if (url) navigateTo(url, id);
@@ -127,12 +453,13 @@ function closeTab(id) {
   if (tabs[idx].iframe) tabs[idx].iframe.remove();
   tabs.splice(idx, 1);
   if (!tabs.length) { createTab(); return; }
-  if (activeTabId === id) switchTab(tabs[Math.min(idx, tabs.length-1)].id);
+  if (activeTabId === id) switchTab(tabs[Math.min(idx, tabs.length - 1)].id);
   else renderTabs();
 }
 
 function switchTab(id) {
   activeTabId = id;
+  closeSuggest();
   for (var i = 0; i < tabs.length; i++) {
     if (tabs[i].iframe) tabs[i].iframe.style.display = 'none';
   }
@@ -141,17 +468,19 @@ function switchTab(id) {
   if (tab.url) {
     showFrame();
     if (tab.iframe) tab.iframe.style.display = 'block';
-    document.getElementById('address-bar').value = tab.url;
+    $('address-bar').value = tab.url;
   } else {
     showHome();
-    document.getElementById('address-bar').value = '';
+    $('address-bar').value = '';
   }
   renderTabs();
   updateNavBtns();
 }
 
+var DEFAULT_FAV = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236aa3ff' stroke-width='1.5'><circle cx='12' cy='12' r='9'/><path d='M2 12h20M12 3a15 15 0 010 18M12 3a15 15 0 000 18'/></svg>";
+
 function renderTabs() {
-  var list = document.getElementById('tab-list');
+  var list = $('tab-list');
   list.innerHTML = '';
   for (var i = 0; i < tabs.length; i++) {
     (function(tab) {
@@ -160,8 +489,8 @@ function renderTabs() {
 
       var fav = document.createElement('img');
       fav.className = 'tab-favicon';
-      fav.src = tab.favicon || "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236ee7b7' stroke-width='1.5'><circle cx='12' cy='12' r='9'/><path d='M2 12h20M12 3a15 15 0 010 18M12 3a15 15 0 000 18'/></svg>";
-      fav.onerror = function() { this.style.display='none'; };
+      fav.src = tab.favicon || DEFAULT_FAV;
+      fav.onerror = function() { this.style.display = 'none'; };
 
       var ttl = document.createElement('span');
       ttl.className = 'tab-title';
@@ -181,12 +510,12 @@ function renderTabs() {
 
 function updateNavBtns() {
   var tab = getTab(activeTabId);
-  document.getElementById('back-btn').disabled    = !tab || tab.historyIdx <= 0;
-  document.getElementById('forward-btn').disabled = !tab || tab.historyIdx >= tab.history.length - 1;
+  $('back-btn').disabled    = !tab || tab.historyIdx <= 0;
+  $('forward-btn').disabled = !tab || tab.historyIdx >= tab.history.length - 1;
 }
 
 // ── POLL TITLE + FAVICON ──────────────────────────────────────────────
-// ScramjetFrame has no titlechange event — poll contentDocument
+// ScramjetFrame has no titlechange event, so read the frame's document
 function pollMeta(id) {
   var tab = getTab(id);
   if (!tab || !tab.iframe) return;
@@ -196,6 +525,7 @@ function pollMeta(id) {
     var changed = false;
     if (doc.title && doc.title !== tab.title) {
       tab.title = doc.title.slice(0, 50);
+      noteTitle(tab.url, tab.title);
       changed = true;
     }
     var icon = doc.querySelector('link[rel~="icon"], link[rel~="shortcut"]');
@@ -204,10 +534,8 @@ function pollMeta(id) {
       changed = true;
     }
     if (changed) renderTabs();
-  } catch(e) {}
+  } catch (e) {}
 }
-
-// Poll every 1.5s for the active tab
 setInterval(function() { pollMeta(activeTabId); }, 1500);
 
 // ── NAVIGATION ────────────────────────────────────────────────────────
@@ -217,6 +545,8 @@ function navigateTo(raw, tabId) {
   if (!tab) return;
   var url = resolveInput(raw);
   if (!url) { goHome(); return; }
+
+  if (isSearchInput(raw)) recordSearch(raw); else recordVisit(url);
 
   if (tab.history[tab.historyIdx] !== url) {
     tab.history = tab.history.slice(0, tab.historyIdx + 1);
@@ -230,14 +560,14 @@ function navigateTo(raw, tabId) {
     if (tabs[i].iframe) tabs[i].iframe.style.display = 'none';
   }
   if (tab.iframe) tab.iframe.style.display = 'block';
-  if (tabId === activeTabId) document.getElementById('address-bar').value = url;
+  if (tabId === activeTabId) $('address-bar').value = url;
   renderTabs();
   updateNavBtns();
   showLoadingBar();
 
   if (tab.frame) {
     ensureTransport().then(function() {
-      try { tab.frame.go(url); } catch(e) { console.error('[pysium] go():', e); }
+      try { tab.frame.go(url); } catch (e) { console.error('[pysium] go():', e); }
       hideLoadingBar();
     });
   }
@@ -250,7 +580,7 @@ function goHome() {
     if (tabs[i].iframe) tabs[i].iframe.style.display = 'none';
   }
   showHome();
-  document.getElementById('address-bar').value = '';
+  $('address-bar').value = '';
   renderTabs();
   updateNavBtns();
 }
@@ -260,7 +590,7 @@ function goBack() {
   if (!tab || tab.historyIdx <= 0) return;
   tab.historyIdx--;
   tab.url = tab.history[tab.historyIdx];
-  document.getElementById('address-bar').value = tab.url;
+  $('address-bar').value = tab.url;
   showFrame();
   for (var i = 0; i < tabs.length; i++) {
     if (tabs[i].iframe) tabs[i].iframe.style.display = 'none';
@@ -269,7 +599,7 @@ function goBack() {
   updateNavBtns();
   showLoadingBar();
   if (tab.frame) ensureTransport().then(function() {
-    try { tab.frame.back ? tab.frame.back() : tab.frame.go(tab.url); } catch(e){}
+    try { tab.frame.back ? tab.frame.back() : tab.frame.go(tab.url); } catch (e) {}
     hideLoadingBar();
   });
 }
@@ -279,7 +609,7 @@ function goForward() {
   if (!tab || tab.historyIdx >= tab.history.length - 1) return;
   tab.historyIdx++;
   tab.url = tab.history[tab.historyIdx];
-  document.getElementById('address-bar').value = tab.url;
+  $('address-bar').value = tab.url;
   showFrame();
   for (var i = 0; i < tabs.length; i++) {
     if (tabs[i].iframe) tabs[i].iframe.style.display = 'none';
@@ -288,7 +618,7 @@ function goForward() {
   updateNavBtns();
   showLoadingBar();
   if (tab.frame) ensureTransport().then(function() {
-    try { tab.frame.forward ? tab.frame.forward() : tab.frame.go(tab.url); } catch(e){}
+    try { tab.frame.forward ? tab.frame.forward() : tab.frame.go(tab.url); } catch (e) {}
     hideLoadingBar();
   });
 }
@@ -298,156 +628,299 @@ function reloadTab() {
   if (!tab || !tab.url || !tab.frame) return;
   showLoadingBar();
   ensureTransport().then(function() {
-    try { tab.frame.reload ? tab.frame.reload() : tab.frame.go(tab.url); } catch(e){}
+    try { tab.frame.reload ? tab.frame.reload() : tab.frame.go(tab.url); } catch (e) {}
     hideLoadingBar();
   });
 }
 
 // ── LOADING BAR ───────────────────────────────────────────────────────
 function showLoadingBar() {
-  var b = document.getElementById('loading-bar');
+  var b = $('loading-bar');
   if (b) { b.style.width = '0'; b.style.opacity = '1'; b.style.width = '80%'; }
 }
 function hideLoadingBar() {
-  var b = document.getElementById('loading-bar');
+  var b = $('loading-bar');
   if (!b) return;
   b.style.width = '100%';
   setTimeout(function() { b.style.opacity = '0'; setTimeout(function() { b.style.width = '0'; }, 300); }, 200);
 }
 
-// ── OPEN IN NEW TAB (popout) ───────────────────────────────────────────
+// ── ABOUT:BLANK TABS ──────────────────────────────────────────────────
+// Opens an about:blank tab (with the cloak title/icon) that fills itself with an iframe on `src`.
+// Returns the new window, or null if the browser blocked the popup.
+function openCloaked(src) {
+  var w = window.open('about:blank', '_blank');
+  if (!w) return null;
+  var d = w.document;
+  d.open();
+  d.write('<!doctype html><html><head></head><body></body></html>');
+  d.close();
+
+  var useCloak = cloak.enabled;
+  d.title = (useCloak && cloak.title) || CLOAK_DEFAULTS.title;
+  var icon = d.createElement('link');
+  icon.rel = 'icon';
+  icon.href = absoluteUrl((useCloak && cloak.favicon) || CLOAK_DEFAULTS.favicon);
+  d.head.appendChild(icon);
+
+  var style = d.createElement('style');
+  style.textContent = 'html,body{margin:0;height:100%;overflow:hidden;background:#fff}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}';
+  d.head.appendChild(style);
+
+  var f = d.createElement('iframe');
+  f.setAttribute('allow', 'fullscreen; autoplay; clipboard-read; clipboard-write; microphone; camera');
+  f.setAttribute('sandbox', 'allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-pointer-lock allow-presentation allow-top-navigation-by-user-activation');
+  f.src = src;
+  d.body.appendChild(f);
+
+  // Alt+X while the about:blank page itself has focus
+  w.addEventListener('keydown', function(e) {
+    if (e.altKey && e.key.toLowerCase() === 'x') w.location.replace(PANIC_URL);
+  });
+  return w;
+}
+
+// The "open in new tab" button: the exact page you're on, loaded through
+// <this site>/scramjet/<page>, inside an about:blank tab.
 function openInNewTab() {
   var tab = getTab(activeTabId);
-  if (!tab || !tab.url) return;
-  // Open the real URL in a new browser tab
-  window.open(tab.url, '_blank');
+  var src = (tab && tab.url) ? proxiedLink(tab.url) : location.origin + location.pathname;
+  if (!openCloaked(src)) alert('Allow popups for this site first.');
+}
+
+// Auto-cloak: on load, move into an about:blank tab and send this tab to the panic URL.
+function autoCloak() {
+  if (window.top !== window.self) return;         // already inside the about:blank tab
+  if (!cloak.enabled || !cloak.auto) return;
+  var done = false;
+  function launch() {
+    if (done) return true;
+    var w = openCloaked(location.origin + location.pathname);
+    if (!w) return false;
+    done = true;
+    location.replace(PANIC_URL);
+    return true;
+  }
+  if (launch()) return;
+  // popups are blocked until the person interacts, so try again on the first click or key press
+  function retry() {
+    if (launch()) {
+      document.removeEventListener('click', retry, true);
+      document.removeEventListener('keydown', retry, true);
+    }
+  }
+  document.addEventListener('click', retry, true);
+  document.addEventListener('keydown', retry, true);
+}
+
+// ── PANIC ─────────────────────────────────────────────────────────────
+function panic() {
+  try { (window.top || window).location.replace(PANIC_URL); }
+  catch (e) { window.location.replace(PANIC_URL); }
 }
 
 // ── FULLSCREEN (iframe content only) ──────────────────────────────────
 function toggleFullscreen() {
   var tab = getTab(activeTabId);
-  var el = (tab && tab.iframe) ? tab.iframe : document.getElementById('frame-container');
+  var el = (tab && tab.iframe) ? tab.iframe : $('frame-container');
   if (!document.fullscreenElement) {
-    (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el);
+    (el.requestFullscreen || el.webkitRequestFullscreen || function() {}).call(el);
   } else {
-    (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+    (document.exitFullscreen || document.webkitExitFullscreen || function() {}).call(document);
   }
 }
 
-// ── CLOAK ─────────────────────────────────────────────────────────────
-function applyCloak(title, fav) {
-  document.title = title || CLOAK_DEFAULTS.title;
-  var el = document.getElementById('cloak-favicon');
-  if (el) el.href = fav || CLOAK_DEFAULTS.favicon;
-}
-
-function loadCloakSettings() {
-  var s = JSON.parse(localStorage.getItem('pysium_cloak') || '{}');
-  cloakEnabled = s.enabled !== false;
-  var title = s.title   || '';
-  var fav   = s.favicon || '';
-  var auto  = s.autoCloak !== false;
-  document.getElementById('cloak-toggle').checked      = cloakEnabled;
-  document.getElementById('cloak-title').value         = title;
-  document.getElementById('cloak-favicon-url').value   = fav;
-  document.getElementById('cloak-auto-toggle').checked = auto;
-  if (cloakEnabled && auto && title) applyCloak(title, fav);
-}
-
+// ── SETTINGS ──────────────────────────────────────────────────────────
 function saveCloakSettings() {
-  var title = document.getElementById('cloak-title').value.trim();
-  var fav   = document.getElementById('cloak-favicon-url').value.trim();
-  cloakEnabled = document.getElementById('cloak-toggle').checked;
-  var auto  = document.getElementById('cloak-auto-toggle').checked;
-  localStorage.setItem('pysium_cloak', JSON.stringify({ enabled:cloakEnabled, title:title, favicon:fav, autoCloak:auto }));
-  if (cloakEnabled && title) applyCloak(title, fav);
-  else if (!cloakEnabled) { document.title = 'Pysium'; document.getElementById('cloak-favicon').href = '/favicon.ico'; }
+  cloak.enabled = $('cloak-toggle').checked;
+  cloak.auto    = $('cloak-auto-toggle').checked;
+  cloak.title   = $('cloak-title').value.trim();
+  cloak.favicon = $('cloak-favicon-url').value.trim();
+  localStorage.setItem('pysium_cloak', JSON.stringify({
+    enabled: cloak.enabled, autoBlank: cloak.auto, title: cloak.title, favicon: cloak.favicon
+  }));
+  if (cloak.enabled && (cloak.title || cloak.favicon)) applyCloak(cloak.title, cloak.favicon);
+  else if (!cloak.enabled) applyCloak('', '');
 }
 
-// Autosave settings on any input change
 function autosaveSettings() {
   saveCloakSettings();
-  var url = document.getElementById('panic-url-input').value.trim();
+  var url = $('panic-url-input').value.trim();
   if (url) { PANIC_URL = url; localStorage.setItem('pysium_panic', url); }
-  SEARCH_ENGINE = document.getElementById('engine-select').value;
+  SEARCH_ENGINE = $('engine-select').value;
   localStorage.setItem('pysium_engine', SEARCH_ENGINE);
+  SUGGEST_ON = $('suggest-toggle').checked;
+  localStorage.setItem('pysium_suggest', SUGGEST_ON ? '1' : '0');
 }
 
-// ── BATTERY ───────────────────────────────────────────────────────────
+function loadSettingsUI() {
+  $('cloak-toggle').checked      = cloak.enabled;
+  $('cloak-auto-toggle').checked = cloak.auto;
+  $('cloak-title').value         = cloak.title;
+  $('cloak-favicon-url').value   = cloak.favicon;
+  $('panic-url-input').value     = PANIC_URL;
+  $('engine-select').value       = SEARCH_ENGINE;
+  $('suggest-toggle').checked    = SUGGEST_ON;
+}
+
+function renderPresets() {
+  var row = $('preset-row');
+  PRESETS.forEach(function(p) {
+    var b = document.createElement('button');
+    b.className = 'preset-btn';
+    b.title = p.name;
+    b.setAttribute('aria-label', p.name);
+    var img = document.createElement('img');
+    img.src = '/icons/' + p.icon + '.svg'; img.alt = '';
+    b.appendChild(img);
+    b.addEventListener('click', function() {
+      $('cloak-title').value       = p.title;
+      $('cloak-favicon-url').value = '/icons/' + p.icon + '.svg';
+      $('cloak-toggle').checked    = true;
+      autosaveSettings();
+    });
+    row.appendChild(b);
+  });
+}
+
+// ── SIDE PANELS ───────────────────────────────────────────────────────
+function setPanel(id, open) {
+  var el = $(id);
+  el.classList.toggle('open', open);
+  el.setAttribute('aria-hidden', open ? 'false' : 'true');
+}
+function togglePanel(id) { setPanel(id, !$(id).classList.contains('open')); }
+
+function renderShortcuts() {
+  var grid = $('shortcut-grid');
+  SHORTCUTS.forEach(function(s) {
+    var a = document.createElement('a');
+    a.className = 'shortcut'; a.href = '#'; a.dataset.url = s[1];
+    var img = document.createElement('img');
+    img.src = '/icons/' + s[2] + '.svg'; img.alt = '';
+    var label = document.createElement('span');
+    label.textContent = s[0];
+    a.append(img, label);
+    a.addEventListener('click', function(e) {
+      e.preventDefault();
+      setPanel('shortcuts-panel', false);
+      navigateTo(s[1]);
+    });
+    grid.appendChild(a);
+  });
+}
+
+// ── DEVICE STATS ──────────────────────────────────────────────────────
+function setStat(id, val, sub) {
+  var el = $(id);
+  if (!el) return;
+  el.hidden = false;
+  el.querySelector('.stat-val').textContent = val;
+  el.querySelector('.stat-sub').textContent = sub;
+}
+function fmtDur(s) {
+  if (!isFinite(s) || s <= 0) return '';
+  var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+  return h ? h + 'h ' + m + 'm' : m + 'm';
+}
+
 function initBattery() {
   if (!navigator.getBattery) return;
   navigator.getBattery().then(function(bat) {
     function update() {
-      var pct = Math.round(bat.level * 100);
-      document.getElementById('batt-pct').textContent    = pct + '%';
-      document.getElementById('batt-status').textContent = bat.charging ? 'Charging' : (pct <= 20 ? 'Low' : 'Battery');
-      var fill = document.getElementById('batt-fill');
+      var pct  = Math.round(bat.level * 100);
+      var left = fmtDur(bat.charging ? bat.chargingTime : bat.dischargingTime);
+      $('st-battery').hidden = false;
+      $('batt-pct').textContent = pct + '%';
+      $('batt-status').textContent = bat.charging
+        ? 'Charging' + (left ? ' · ' + left + ' to full' : '')
+        : (pct <= 20 ? 'Low' : 'Battery') + (left ? ' · ' + left + ' left' : '');
+      var fill = $('batt-fill');
       if (fill) {
         fill.setAttribute('width', (bat.level * 31).toFixed(1));
-        fill.setAttribute('fill', pct <= 20 ? '#f87171' : pct <= 50 ? '#fbbf24' : '#6ee7b7');
+        fill.setAttribute('fill', pct <= 20 ? '#f87171' : pct <= 50 ? '#fbbf24' : '#6aa3ff');
       }
     }
     update();
-    bat.addEventListener('levelchange', update);
-    bat.addEventListener('chargingchange', update);
-  }).catch(function(){});
+    ['levelchange', 'chargingchange', 'chargingtimechange', 'dischargingtimechange'].forEach(function(ev) {
+      bat.addEventListener(ev, update);
+    });
+  }).catch(function() {});
 }
 
-// ── SETTINGS MODAL ────────────────────────────────────────────────────
-function openSettings() {
-  document.getElementById('settings-modal').style.display = 'flex';
+function updateNet() {
+  var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (!navigator.onLine) { setStat('st-net', 'Offline', 'Network'); return; }
+  if (c && (c.downlink || c.effectiveType)) {
+    var bits = [];
+    if (c.effectiveType) bits.push(c.effectiveType.toUpperCase());
+    if (c.rtt) bits.push(c.rtt + ' ms');
+    setStat('st-net', c.downlink ? c.downlink + ' Mbps' : 'Online', bits.join(' · ') || 'Network');
+  } else {
+    setStat('st-net', 'Online', 'Network');
+  }
 }
-function closeSettings() {
-  document.getElementById('settings-modal').style.display = 'none';
+function measurePing() {
+  var t0 = performance.now();
+  fetch('/config.js?p=' + Date.now(), { cache: 'no-store' })
+    .then(function() { setStat('st-ping', Math.round(performance.now() - t0) + ' ms', 'Server ping'); })
+    .catch(function() { setStat('st-ping', '—', 'Server ping'); });
+}
+function updateClock() {
+  var tz = '';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  setStat('st-time', new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), tz.replace(/_/g, ' ') || 'Local time');
+}
+
+function initStats() {
+  initBattery();
+  updateNet();
+  var c = navigator.connection;
+  if (c && c.addEventListener) c.addEventListener('change', updateNet);
+  window.addEventListener('online', updateNet);
+  window.addEventListener('offline', updateNet);
+
+  measurePing();
+  setInterval(measurePing, 10000);
+
+  if (navigator.deviceMemory) {
+    setStat('st-ram', (navigator.deviceMemory >= 8 ? '8+' : navigator.deviceMemory) + ' GB', 'Memory');
+  }
+  if (navigator.hardwareConcurrency) {
+    setStat('st-cpu', navigator.hardwareConcurrency + (navigator.hardwareConcurrency === 1 ? ' thread' : ' threads'), 'CPU');
+  }
+  var dpr = window.devicePixelRatio || 1;
+  setStat('st-screen', screen.width + '×' + screen.height, 'Display · ' + (Math.round(dpr * 100) / 100) + 'x');
+
+  updateClock();
+  setInterval(updateClock, 15000);
 }
 
 // ── SPLASH SCREEN ─────────────────────────────────────────────────────
 function hideSplash() {
-  var splash = document.getElementById('splash');
+  var splash = $('splash');
   if (!splash) return;
   splash.classList.add('splash-out');
-  setTimeout(function() { splash.remove(); }, 600);
+  setTimeout(function() { splash.remove(); }, 500);
 }
 
-// ── EARLY CLOAK ───────────────────────────────────────────────────────
-(function() {
-  try {
-    var s = JSON.parse(localStorage.getItem('pysium_cloak') || '{}');
-    if (s.enabled !== false && s.autoCloak !== false && s.title) {
-      document.title = s.title;
-      if (s.favicon) document.getElementById('cloak-favicon').href = s.favicon;
-    }
-  } catch(e) {}
-}());
-
 // ── WIRE UP ───────────────────────────────────────────────────────────
-// Nav
-document.getElementById('home-btn').addEventListener('click', goHome);
-document.getElementById('back-btn').addEventListener('click', goBack);
-document.getElementById('forward-btn').addEventListener('click', goForward);
-document.getElementById('reload-btn').addEventListener('click', reloadTab);
-document.getElementById('address-bar').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') { e.preventDefault(); navigateTo(this.value); }
+$('home-btn').addEventListener('click', goHome);
+$('back-btn').addEventListener('click', goBack);
+$('forward-btn').addEventListener('click', goForward);
+$('reload-btn').addEventListener('click', reloadTab);
+
+// address bar + home search, both with autofill
+attachSuggest($('address-bar'), $('address-bar-wrap'), function(v) { navigateTo(v); }, true);
+attachSuggest($('sj-address'), $('search-wrap'), function(v) {
+  v = (v || '').trim();
+  if (v) { navigateTo(v); $('sj-address').value = ''; }
 });
 
-// Home search
-document.getElementById('sj-address').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') { e.preventDefault(); var v = this.value.trim(); if (v) { navigateTo(v); this.value=''; } }
-});
+$('new-tab-btn').addEventListener('click', function() { createTab(); });
+$('newtab-btn').addEventListener('click', openInNewTab);
 
-// Shortcuts
-document.querySelectorAll('.shortcut').forEach(function(a) {
-  a.addEventListener('click', function(e) { e.preventDefault(); if (a.dataset.url) navigateTo(a.dataset.url); });
-});
-
-// New tab
-document.getElementById('new-tab-btn').addEventListener('click', function() { createTab(); });
-
-// Open in new browser tab
-document.getElementById('newtab-btn').addEventListener('click', openInNewTab);
-
-// Fullscreen — fullscreens the iframe content only
-var fsBtn = document.getElementById('fullscreen-btn');
+var fsBtn = $('fullscreen-btn');
 fsBtn.addEventListener('click', toggleFullscreen);
 document.addEventListener('fullscreenchange', function() {
   fsBtn.innerHTML = document.fullscreenElement
@@ -455,64 +928,46 @@ document.addEventListener('fullscreenchange', function() {
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>';
 });
 
-// Panic
-document.getElementById('panic-btn').addEventListener('click', function() { window.location.replace(PANIC_URL); });
-document.addEventListener('keydown', function(e) { if (e.altKey && e.key === 'x') window.location.replace(PANIC_URL); });
-
-// Settings open/close
-document.getElementById('settings-btn').addEventListener('click', openSettings);
-document.getElementById('settings-close').addEventListener('click', closeSettings);
-document.getElementById('settings-modal').addEventListener('click', function(e) {
-  if (e.target === this) closeSettings();
+$('panic-btn').addEventListener('click', panic);
+document.addEventListener('keydown', function(e) {
+  if (e.altKey && e.key.toLowerCase() === 'x') panic();
+  if (e.key === 'Escape') { setPanel('settings-panel', false); setPanel('shortcuts-panel', false); }
 });
 
-// Modal tabs
-document.querySelectorAll('.mtab').forEach(function(btn) {
-  btn.addEventListener('click', function() {
-    document.querySelectorAll('.mtab').forEach(function(b) { b.classList.remove('active'); });
-    document.querySelectorAll('.mpane').forEach(function(p) { p.classList.remove('active'); });
-    btn.classList.add('active');
-    document.getElementById('mpane-' + btn.dataset.tab).classList.add('active');
-  });
+// side panels
+$('settings-btn').addEventListener('click', function() { togglePanel('settings-panel'); });
+$('settings-close').addEventListener('click', function() { setPanel('settings-panel', false); });
+$('shortcuts-btn').addEventListener('click', function() { togglePanel('shortcuts-panel'); });
+$('shortcuts-close').addEventListener('click', function() { setPanel('shortcuts-panel', false); });
+
+// about:blank cloak of Pysium itself
+$('ab-cloak-btn').addEventListener('click', function() {
+  if (!openCloaked(location.origin + location.pathname)) alert('Allow popups for this site first.');
 });
 
-// Cloak presets
-document.querySelectorAll('.preset-btn').forEach(function(btn) {
-  btn.addEventListener('click', function() {
-    document.getElementById('cloak-title').value       = btn.dataset.title;
-    document.getElementById('cloak-favicon-url').value = btn.dataset.favicon;
-    autosaveSettings();
-  });
+$('clear-history-btn').addEventListener('click', function() {
+  hist = { pages: {}, searches: {} };
+  try { localStorage.removeItem(HIST_KEY); } catch (e) {}
+  sgCache = {};
+  var b = this, old = b.textContent;
+  b.textContent = 'Cleared';
+  setTimeout(function() { b.textContent = old; }, 1400);
 });
 
-// about:blank cloak
-document.getElementById('ab-cloak-btn').addEventListener('click', function() {
-  var title = document.getElementById('cloak-title').value.trim() || 'Pysium';
-  var fav   = document.getElementById('cloak-favicon-url').value.trim() || '/favicon.ico';
-  var w = window.open('about:blank', '_blank');
-  if (!w) { alert('Allow popups first.'); return; }
-  // Panic still works in AB cloak — we inject a keydown listener
-  var panicScript = 'document.addEventListener("keydown",function(e){if(e.altKey&&e.key==="x")window.location.replace(' + JSON.stringify(PANIC_URL) + ')});';
-  w.document.write('<!doctype html><html><head><title>'+title+'</title><link rel="icon" href="'+fav+'"/><style>*{margin:0;padding:0;border:none;overflow:hidden}html,body,iframe{width:100%;height:100%;display:block}</style><script>'+panicScript+'<\/script></head><body><iframe src="'+location.href+'" allow="fullscreen" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-downloads"></iframe></body></html>');
-  w.document.close();
+// settings save as you change them
+['cloak-toggle', 'cloak-auto-toggle', 'cloak-title', 'cloak-favicon-url', 'panic-url-input', 'engine-select', 'suggest-toggle'].forEach(function(id) {
+  var el = $(id);
+  el.addEventListener('change', autosaveSettings);
+  if (el.tagName === 'INPUT' && el.type === 'text') el.addEventListener('input', autosaveSettings);
 });
 
-// Autosave all settings on change
-['cloak-toggle','cloak-auto-toggle','cloak-title','cloak-favicon-url','panic-url-input','engine-select'].forEach(function(id) {
-  var el = document.getElementById(id);
-  if (el) el.addEventListener('change', autosaveSettings);
-  if (el && (el.tagName === 'INPUT' && el.type === 'text')) el.addEventListener('input', autosaveSettings);
-});
+// ── INIT ──────────────────────────────────────────────────────────────
+renderShortcuts();
+renderPresets();
+loadSettingsUI();
+initStats();
+setTimeout(hideSplash, 1400);
 
-// Init
-loadCloakSettings();
-document.getElementById('panic-url-input').value = PANIC_URL;
-document.getElementById('engine-select').value   = SEARCH_ENGINE;
-initBattery();
-
-// Hide splash after short delay
-setTimeout(hideSplash, 1800);
-
-// Open first tab
 createTab();
 updateNavBtns();
+autoCloak();
