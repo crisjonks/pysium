@@ -13,7 +13,16 @@ var _tid           = 0;
 // so the proxy never touches them.
 var ICON_BASE = 'https://crisjonks.is-a.dev/icons/';
 function iconUrl(name) { return ICON_BASE + name + '.svg'; }
-var BG_URL = ICON_BASE + 'mountain.png';
+
+// Default backgrounds. Put the files in a "bg" folder on the main site (bg/bg1.png ...);
+// a missing file just doesn't show up in the picker. "mountain" is the original default.
+var BG_BASE = 'https://crisjonks.is-a.dev/bg/';
+var BG_LIST = [
+  { id: 'mountain', url: ICON_BASE + 'mountain.png' },
+  { id: 'bg1',      url: BG_BASE + 'bg1.png' },
+  { id: 'bg2',      url: BG_BASE + 'bg2.png' },
+  { id: 'bg3',      url: BG_BASE + 'bg3.png' }
+];
 
 // [name, url, icon name]
 var SHORTCUTS = [
@@ -54,11 +63,23 @@ var ICON_FS_EXIT = 'M253-120v-133H120v-60h193v193h-60Zm394 0v-193h193v60H707v133
 var splashStart = Date.now();
 
 // <img> with CORS instead of a CSS background, because this page is cross-origin isolated
-function loadHomeBg() {
-  var img = $('home-bg');
-  img.crossOrigin = 'anonymous';
+function loadBgPref() {
+  try { var b = JSON.parse(localStorage.getItem('pysium_bg')); if (b && b.id) return b; } catch (e) {}
+  return { id: 'mountain' };
+}
+function applyBg() {
+  var img = $('home-bg'), pref = loadBgPref(), src = '';
+  if (pref.id === 'custom') {
+    try { src = localStorage.getItem('pysium_bg_custom') || ''; } catch (e) {}
+  } else if (pref.id !== 'none') {
+    var f = BG_LIST.filter(function(x) { return x.id === pref.id; })[0] || BG_LIST[0];
+    src = f.url;
+  }
   img.onerror = function() { img.style.display = 'none'; };
-  img.src = BG_URL;
+  if (!src) { img.style.display = 'none'; img.removeAttribute('src'); return; }
+  img.style.display = '';
+  if (src.indexOf('data:') === 0) img.removeAttribute('crossorigin'); else img.crossOrigin = 'anonymous';
+  img.src = src;
 }
 // one span per letter, so each letter can animate on its own
 function splitLetters(el) {
@@ -451,10 +472,12 @@ window.addEventListener('resize', positionSuggest);
 function showHome() {
   $('home-page').style.display       = 'flex';
   $('frame-container').style.display = 'none';
+  if (typeof startFx === 'function') startFx();
 }
 function showFrame() {
   $('home-page').style.display       = 'none';
   $('frame-container').style.display = 'flex';
+  if (typeof stopFx === 'function') stopFx();
 }
 
 // ── TABS ──────────────────────────────────────────────────────────────
@@ -876,6 +899,268 @@ function markTheme() {
     sw.style.color = pysiumHexLightness(c) > 0.6 ? '#0a1222' : '#fff';
   });
 }
+// ── BACKGROUND PICKER ─────────────────────────────────────────────────
+var NONE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><line x1="6.5" y1="17.5" x2="17.5" y2="6.5"/></svg>';
+
+function setBg(id) {
+  try { localStorage.setItem('pysium_bg', JSON.stringify({ id: id })); } catch (e) {}
+  applyBg();
+  markBg();
+}
+function markBg() {
+  var cur = loadBgPref().id;
+  document.querySelectorAll('#bg-grid .bg-thumb').forEach(function(b) { b.classList.toggle('sel', b.dataset.id === cur); });
+}
+function renderBgGrid() {
+  var grid = $('bg-grid');
+  grid.innerHTML = '';
+  function thumb(id, label, key) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'bg-thumb'; b.dataset.id = id;
+    b.title = label; b.setAttribute('aria-label', label);
+    if (key) b.setAttribute('data-i18n-title', key);      // keeps the tooltip translated
+    b.addEventListener('click', function() { setBg(id); });
+    grid.appendChild(b);
+    return b;
+  }
+  function addImg(b, src, cors) {
+    var img = document.createElement('img');
+    if (cors) img.crossOrigin = 'anonymous';
+    img.alt = '';
+    img.onerror = function() { b.remove(); };        // file isn't there, so don't offer it
+    img.src = src;
+    b.appendChild(img);
+  }
+  BG_LIST.forEach(function(f, i) { addImg(thumb(f.id, t('secBackground') + ' ' + (i + 1)), f.url, true); });
+  var custom = '';
+  try { custom = localStorage.getItem('pysium_bg_custom') || ''; } catch (e) {}
+  if (custom) addImg(thumb('custom', t('bgUpload'), 'bgUpload'), custom, false);
+  var none = thumb('none', t('bgNone'), 'bgNone');
+  none.insertAdjacentHTML('afterbegin', NONE_SVG);
+  grid.querySelectorAll('.bg-thumb').forEach(function(b) {
+    var c = document.createElement('span');
+    c.className = 'bg-check'; c.innerHTML = CHECK_SVG;
+    b.appendChild(c);
+  });
+  markBg();
+}
+// shrink the picture so it fits in localStorage, and return it as a data URL
+function imageToDataUrl(file, maxDim, quality) {
+  return new Promise(function(resolve, reject) {
+    var reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = function() {
+      var img = new Image();
+      img.onerror = reject;
+      img.onload = function() {
+        var k = Math.min(1, maxDim / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function storeCustomBg(file) {
+  return imageToDataUrl(file, 1920, 0.85).then(function(url) {
+    try { localStorage.setItem('pysium_bg_custom', url); return; } catch (e) {}
+    return imageToDataUrl(file, 1280, 0.7).then(function(small) { localStorage.setItem('pysium_bg_custom', small); });
+  });
+}
+function initBgUpload() {
+  $('bg-upload-btn').addEventListener('click', function() { $('bg-file').click(); });
+  $('bg-file').addEventListener('change', function() {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (!f) return;
+    storeCustomBg(f).then(function() { setBg('custom'); renderBgGrid(); }).catch(function() {
+      var label = $('bg-upload-btn').querySelector('span');
+      label.textContent = t('bgError');
+      setTimeout(function() { label.textContent = t('bgUpload'); }, 2200);
+    });
+  });
+}
+
+// ── LIVE BACKGROUND: snowfall + parallax (home page only) ────────────────
+var SNOW_ON = localStorage.getItem('pysium_snow') !== '0';
+var REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+var fx = { raf: 0, flakes: [], mx: 0, my: 0, px: 0, py: 0, w: 0, h: 0 };
+
+function homeVisible() { return $('home-page').style.display !== 'none'; }
+function newFlake(anywhere) {
+  return { x: Math.random() * fx.w, y: anywhere ? Math.random() * fx.h : -8, r: 0.8 + Math.random() * 2.2,
+           vy: 0.35 + Math.random() * 0.9, ph: Math.random() * 6.28, a: 0.35 + Math.random() * 0.5 };
+}
+function fxResize() {
+  var home = $('home-page'), c = $('snow');
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fx.w = home.clientWidth; fx.h = home.clientHeight;
+  c.width = Math.round(fx.w * dpr); c.height = Math.round(fx.h * dpr);
+  c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  var n = Math.round(Math.min(170, fx.w * fx.h / 9000));
+  while (fx.flakes.length < n) fx.flakes.push(newFlake(true));
+  fx.flakes.length = n;
+}
+function fxFrame() {
+  fx.raf = requestAnimationFrame(fxFrame);
+  if (!REDUCED) {
+    fx.px += (fx.mx - fx.px) * 0.06;
+    fx.py += (fx.my - fx.py) * 0.06;
+    $('home-bg').style.transform = 'translate(' + (-fx.px * 14).toFixed(2) + 'px,' + (-fx.py * 10).toFixed(2) + 'px) scale(1.06)';
+  }
+  var ctx = $('snow').getContext('2d');
+  ctx.clearRect(0, 0, fx.w, fx.h);
+  if (!SNOW_ON || REDUCED) return;
+  var wind = fx.px * 0.8;
+  for (var i = 0; i < fx.flakes.length; i++) {
+    var f = fx.flakes[i];
+    f.ph += 0.02;
+    f.x += Math.sin(f.ph) * 0.35 + wind * (0.4 + f.r * 0.25);
+    f.y += f.vy * (0.6 + f.r * 0.3);
+    if (f.y > fx.h + 8) { fx.flakes[i] = f = newFlake(false); }
+    if (f.x > fx.w + 8) f.x = -8; else if (f.x < -8) f.x = fx.w + 8;
+    ctx.fillStyle = 'rgba(255,255,255,' + f.a + ')';
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+  }
+}
+function startFx() { if (!fx.raf && homeVisible() && !document.hidden) { fxResize(); fxFrame(); } }
+function stopFx()  { cancelAnimationFrame(fx.raf); fx.raf = 0; }
+function initFx() {
+  var home = $('home-page');
+  home.addEventListener('mousemove', function(e) {
+    var r = home.getBoundingClientRect();
+    fx.mx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    fx.my = ((e.clientY - r.top) / r.height) * 2 - 1;
+  });
+  home.addEventListener('mouseleave', function() { fx.mx = 0; fx.my = 0; });
+  window.addEventListener('resize', function() { if (fx.raf) fxResize(); });
+  document.addEventListener('visibilitychange', function() { if (document.hidden) stopFx(); else startFx(); });
+  $('snow-toggle').checked = SNOW_ON;
+  $('snow-toggle').addEventListener('change', function() {
+    SNOW_ON = this.checked;
+    try { localStorage.setItem('pysium_snow', SNOW_ON ? '1' : '0'); } catch (e) {}
+  });
+  startFx();
+}
+
+// ── QUICK JUMP (Ctrl+K) ───────────────────────────────────────────────
+var PAL_ICON = {
+  tab:    '<svg class="pal-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>',
+  site:   '<svg class="pal-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>',
+  search: '<svg class="pal-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>',
+  action: '<svg class="pal-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>'
+};
+var pal = { items: [], idx: 0 };
+
+function paletteActions() {
+  return [
+    { label: t('newTab'),        run: function() { createTab(); } },
+    { label: t('tipHome'),       run: goHome },
+    { label: t('shortcuts'),     run: function() { setPanel('shortcuts-panel', true); } },
+    { label: t('settings'),      run: function() { setSettings(true); } },
+    { label: t('tipOpenNew'),    run: openInNewTab },
+    { label: t('openBlank'),     run: function() { if (!openCloaked(location.origin + location.pathname)) alert(t('allowPopups')); } },
+    { label: t('tipFullscreen'), run: toggleFullscreen },
+    { label: t('tipPanic'),      run: panic }
+  ];
+}
+function paletteItems(q) {
+  q = q.trim();
+  var ql = q.toLowerCase(), out = [];
+  var has = function(str) { return !ql || (str || '').toLowerCase().indexOf(ql) >= 0; };
+
+  if (q) {
+    out.push({ type: 'search', main: isSearchInput(q) ? t('paletteSearch', { q: q }) : q, run: function() { navigateTo(q); } });
+  }
+  tabs.forEach(function(tab) {
+    if (!has(tab.title) && !has(tab.url)) return;
+    if (!tab.url && q) return;
+    out.push({ type: 'tab', main: tab.title || t('newTab'), sub: tab.url ? stripUrl(tab.url) : '', run: function() { switchTab(tab.id); } });
+  });
+  SHORTCUTS.forEach(function(sc) {
+    if (q && has(sc[0])) out.push({ type: 'site', main: sc[0], sub: stripUrl(sc[1]), run: function() { navigateTo(sc[1]); } });
+  });
+  (q ? localItems(q) : recentItems().slice(0, 3)).filter(function(it) { return it.type === 'page'; }).slice(0, 4).forEach(function(it) {
+    out.push({ type: 'site', main: it.main, sub: it.sub, run: function() { navigateTo(it.value); } });
+  });
+  paletteActions().forEach(function(a) { if (has(a.label)) out.push({ type: 'action', main: a.label, run: a.run }); });
+  return out.slice(0, 10);
+}
+function renderPalette() {
+  var list = $('palette-list');
+  list.innerHTML = '';
+  pal.items.forEach(function(it, i) {
+    var row = document.createElement('div');
+    row.className = 'pal-item' + (i === pal.idx ? ' sel' : '');
+    row.setAttribute('role', 'option');
+    row.innerHTML = PAL_ICON[it.type];
+    var main = document.createElement('span');
+    main.className = 'pal-main'; main.textContent = it.main;
+    row.appendChild(main);
+    if (it.sub) {
+      var sub = document.createElement('span');
+      sub.className = 'pal-sub'; sub.textContent = it.sub;
+      row.appendChild(sub);
+    }
+    row.addEventListener('mousemove', function() { if (pal.idx !== i) { pal.idx = i; markPalette(); } });
+    row.addEventListener('click', function() { runPalette(it); });
+    list.appendChild(row);
+  });
+}
+function markPalette() {
+  document.querySelectorAll('#palette-list .pal-item').forEach(function(el, i) { el.classList.toggle('sel', i === pal.idx); });
+  var sel = document.querySelector('#palette-list .pal-item.sel');
+  if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
+}
+function updatePalette() {
+  pal.items = paletteItems($('palette-input').value);
+  pal.idx = 0;
+  renderPalette();
+}
+function runPalette(it) { closePalette(); it.run(); }
+function openPalette() {
+  closeSuggest(); setSettings(false);
+  $('palette').classList.add('open');
+  $('palette').setAttribute('aria-hidden', 'false');
+  $('palette-input').value = '';
+  updatePalette();
+  $('palette-input').focus();
+}
+function closePalette() {
+  $('palette').classList.remove('open');
+  $('palette').setAttribute('aria-hidden', 'true');
+}
+function initPalette() {
+  var inp = $('palette-input');
+  $('kbd-hint').textContent = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘ K' : 'Ctrl K';
+  $('palette-btn').addEventListener('click', openPalette);
+  $('palette-backdrop').addEventListener('mousedown', closePalette);
+  inp.addEventListener('input', updatePalette);
+  inp.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      var n = pal.items.length;
+      if (!n) return;
+      pal.idx = e.key === 'ArrowDown' ? (pal.idx + 1) % n : (pal.idx - 1 + n) % n;
+      markPalette();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (pal.items[pal.idx]) runPalette(pal.items[pal.idx]);
+    } else if (e.key === 'Escape') {
+      e.preventDefault(); closePalette();
+    }
+  });
+  document.addEventListener('keydown', function(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if ($('palette').classList.contains('open')) closePalette(); else openPalette();
+    }
+  });
+}
+
 function renderThemes() {
   var grid = $('theme-grid'), cur = pysiumLoadTheme();
   PYSIUM_THEMES.forEach(function(th) {
@@ -984,7 +1269,6 @@ function renderLangSelect() {
 
 // ── DEVICE STATS ──────────────────────────────────────────────────────
 var batRef   = null;
-var lastPing;                       // undefined = not measured yet, null = failed
 
 function setStat(id, val, sub) {
   var el = $(id);
@@ -1025,28 +1309,6 @@ function initBattery() {
   }).catch(function() {});
 }
 
-function updateNet() {
-  var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  if (!navigator.onLine) { setStat('st-net', t('statOffline'), t('statNetwork')); return; }
-  if (c && (c.downlink || c.effectiveType)) {
-    var bits = [];
-    if (c.effectiveType) bits.push(c.effectiveType.toUpperCase());
-    if (c.rtt) bits.push(c.rtt + ' ms');
-    setStat('st-net', c.downlink ? c.downlink + ' Mbps' : t('statOnline'), bits.join(' · ') || t('statNetwork'));
-  } else {
-    setStat('st-net', t('statOnline'), t('statNetwork'));
-  }
-}
-function renderPing() {
-  if (lastPing === undefined) return;
-  setStat('st-ping', lastPing === null ? '—' : lastPing + ' ms', t('statPing'));
-}
-function measurePing() {
-  var t0 = performance.now();
-  fetch('/config.js?p=' + Date.now(), { cache: 'no-store' })
-    .then(function() { lastPing = Math.round(performance.now() - t0); renderPing(); })
-    .catch(function() { lastPing = null; renderPing(); });
-}
 function updateClock() {
   var tz = '', time;
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
@@ -1055,20 +1317,11 @@ function updateClock() {
   setStat('st-time', time, tz.replace(/_/g, ' ') || t('statLocalTime'));
 }
 function refreshStats() {
-  updateBattery(); updateNet(); renderPing(); updateClock();
+  updateBattery(); updateClock();
 }
 
 function initStats() {
   initBattery();
-  updateNet();
-  var c = navigator.connection;
-  if (c && c.addEventListener) c.addEventListener('change', updateNet);
-  window.addEventListener('online', updateNet);
-  window.addEventListener('offline', updateNet);
-
-  measurePing();
-  setInterval(measurePing, 10000);
-
   updateClock();
   setInterval(updateClock, 15000);
 }
@@ -1161,15 +1414,19 @@ $('clear-history-btn').addEventListener('click', function() {
 // ── INIT ──────────────────────────────────────────────────────────────
 splitLetters($('wordmark'));
 splitLetters($('splash-name'));
-loadHomeBg();
+applyBg();
 LANG = detectLang();
 renderLangSelect();
 renderThemes();
+renderBgGrid();
 applyLang(LANG, false);
 renderShortcuts();
 renderPresets();
 loadSettingsUI();
 initStats();
+initBgUpload();
+initPalette();
+initFx();
 finishSplash();
 
 createTab();

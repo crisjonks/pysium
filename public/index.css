@@ -42,9 +42,6 @@ button { border:none; outline:none; cursor:pointer }
   from { opacity:0; transform:translateY(26px) scale(.82); filter:blur(10px) }
   to   { opacity:1; transform:none; filter:blur(0) }
 }
-#splash-bar { width:150px; height:3px; border-radius:3px; background:var(--fill-hi); overflow:hidden; margin-top:26px }
-#splash-bar i { display:block; height:100%; width:40%; border-radius:3px; background:var(--accent); animation:barSweep 1.15s ease-in-out infinite }
-@keyframes barSweep { from { transform:translateX(-100%) } to { transform:translateX(260%) } }
 
 /* ── LOADING BAR ── */
 #loading-bar {
@@ -127,7 +124,8 @@ button { border:none; outline:none; cursor:pointer }
 
 /* ── HOME / NEW TAB (the only place the mountain image is used) ── */
 #home-page { flex:1; position:relative; overflow:hidden; display:flex; background:var(--home-fallback) }
-#home-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+#home-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scale(1.06); will-change:transform }
+#snow { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
 #home-scrim { position:absolute; inset:0; background:linear-gradient(var(--scrim-a), var(--scrim-b)) }
 #home-scroll { position:relative; flex:1; overflow-y:auto; display:flex }
 #home-inner {
@@ -135,7 +133,7 @@ button { border:none; outline:none; cursor:pointer }
   padding:36px 20px; max-width:680px; width:100%;
 }
 
-/* wordmark: letters rise in once, then a light pulse travels across them */
+/* wordmark: each letter lifts when you hover it */
 #wordmark {
   display:flex; justify-content:center; line-height:1; user-select:none;
   font-size:clamp(46px,8vw,76px); font-weight:500; letter-spacing:-.02em;
@@ -144,16 +142,7 @@ button { border:none; outline:none; cursor:pointer }
   display:inline-block; color:#fff; cursor:default;
   transition:transform .28s cubic-bezier(.3,1.7,.5,1), color .2s;
 }
-body.ready #wordmark .wm-l {
-  animation:wmIn .85s cubic-bezier(.2,.9,.25,1) backwards, wmShine 6.5s ease-in-out infinite;
-  animation-delay:calc(var(--i) * 90ms), calc(1.4s + var(--i) * 150ms);
-}
 #wordmark .wm-l:hover { transform:translateY(-12px); color:var(--accent) }
-@keyframes wmIn {
-  from { opacity:0; transform:translateY(30px); filter:blur(8px) }
-  to   { opacity:1; transform:none; filter:blur(0) }
-}
-@keyframes wmShine { 0%, 14%, 100% { color:#fff } 7% { color:var(--accent) } }
 
 #search-wrap {
   display:flex; align-items:center; gap:8px; width:100%;
@@ -169,7 +158,7 @@ body.ready #wordmark .wm-l {
 .search-go:hover { background:var(--fill-hi); color:var(--text) }
 #sj-address { flex:1; min-width:0; background:none; border:none; outline:none; font-size:15px }
 
-#home-actions { display:flex; gap:10px; justify-content:center }
+#home-actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap }
 .pill-btn {
   display:flex; align-items:center; gap:8px; padding:9px 18px; border-radius:24px;
   background:var(--home-surface); color:var(--text); font-size:13px; font-weight:500;
@@ -177,6 +166,10 @@ body.ready #wordmark .wm-l {
 }
 .pill-btn svg { width:15px; height:15px }
 .pill-btn:hover { background:var(--home-surface-hi) }
+kbd {
+  font-family:inherit; font-size:11px; padding:2px 6px; border-radius:5px;
+  background:var(--fill-hi); color:var(--muted); line-height:1.3;
+}
 
 /* stats */
 #stats { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:4px }
@@ -282,6 +275,20 @@ body.ready #wordmark .wm-l {
 .preset-btn img { width:100%; height:100%; display:block }
 .preset-btn:hover { opacity:1; transform:scale(1.14) }
 
+/* background picker */
+#bg-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px }
+.bg-thumb {
+  position:relative; height:48px; border-radius:var(--rsm); overflow:hidden; background:var(--field);
+  display:flex; align-items:center; justify-content:center; color:var(--muted); padding:0;
+  transition:transform .12s;
+}
+.bg-thumb:hover { transform:scale(1.04) }
+.bg-thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.bg-thumb > svg { width:20px; height:20px }
+.bg-thumb .bg-check { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.5); color:#fff }
+.bg-thumb .bg-check svg { width:18px; height:18px }
+.bg-thumb.sel .bg-check { display:flex }
+
 /* themes */
 #theme-grid { display:grid; grid-template-columns:repeat(7, 32px); gap:10px }
 .swatch {
@@ -343,3 +350,26 @@ body.ready #wordmark .wm-l {
 
 /* the logo word always reads left to right, even in right-to-left languages */
 #wordmark, #splash-name { direction:ltr }
+
+/* ── QUICK JUMP (Ctrl+K) ── */
+#palette { position:fixed; inset:0; z-index:600; display:none }
+#palette.open { display:block }
+#palette-backdrop { position:absolute; inset:0; background:rgba(0,0,0,.5) }
+#palette-card {
+  position:absolute; left:50%; top:13vh; transform:translateX(-50%);
+  width:min(580px, 92vw); max-height:70vh; display:flex; flex-direction:column;
+  background:var(--panel); border-radius:16px; overflow:hidden;
+}
+#palette-input-row { display:flex; align-items:center; gap:12px; height:56px; padding:0 18px; flex-shrink:0 }
+#palette-input-row > svg { width:18px; height:18px; color:var(--muted); flex-shrink:0 }
+#palette-input { flex:1; min-width:0; background:none; border:none; outline:none; font-size:16px }
+#palette-input::placeholder { color:var(--muted); opacity:.7 }
+#palette-list { overflow-y:auto; padding:0 8px 8px }
+.pal-item {
+  display:flex; align-items:center; gap:12px; height:42px; padding:0 12px;
+  border-radius:10px; cursor:pointer; font-size:14px;
+}
+.pal-item.sel { background:var(--fill-hi) }
+.pal-ico { width:16px; height:16px; flex-shrink:0; color:var(--muted) }
+.pal-main { flex:0 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.pal-sub { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px; color:var(--muted); margin-inline-start:4px }
