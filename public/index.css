@@ -121,7 +121,7 @@ button { border:none; outline:none; cursor:pointer }
   flex:1; display:flex; align-items:center; justify-content:center; overflow-y:auto;
   background:
     linear-gradient(rgba(8,16,36,.28), rgba(8,16,36,.42)),
-    url('/https://crisjonks.is-a.dev/icons/mountain.png') center/cover no-repeat,
+    url('https://crisjonks.is-a.dev/icons/mountain.png') center/cover no-repeat,
     #12264a;
 }
 #home-inner {
