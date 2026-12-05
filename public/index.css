@@ -96,7 +96,7 @@ button { border:none; outline:none; cursor:pointer }
   display:flex; align-items:center; justify-content:center;
   transition:background .12s, color .12s;
 }
-.top-btn svg { width:15px; height:15px }
+.top-btn svg { width:20px; height:20px }
 .top-btn:hover { background:var(--fill-hi); color:var(--text) }
 .top-btn:disabled { opacity:.3; pointer-events:none }
 #panic-btn { color:rgba(248,113,113,.75) }
@@ -271,3 +271,6 @@ button { border:none; outline:none; cursor:pointer }
 ::-webkit-scrollbar { width:6px; height:6px }
 ::-webkit-scrollbar-track { background:transparent }
 ::-webkit-scrollbar-thumb { background:rgba(120,165,255,.25); border-radius:3px }
+
+/* the browser chrome keeps its layout in right-to-left languages; the content mirrors */
+#tab-bar, #top-bar { direction:ltr }

@@ -4,11 +4,17 @@ var SEARCH_ENGINE  = localStorage.getItem('pysium_engine') || 'https://www.googl
 var PANIC_URL      = localStorage.getItem('pysium_panic')  || 'https://classroom.google.com';
 var SUGGEST_ON     = localStorage.getItem('pysium_suggest') !== '0';
 var cloak          = { enabled: true, auto: false, title: '', favicon: '' };
+var LANG           = 'en';
 var tabs           = [];
 var activeTabId    = null;
 var _tid           = 0;
 
-// [name, url, icon file in /icons]
+// Icons live on the main site (crisjonks.is-a.dev/icons/<name>.svg), not on this server,
+// so the proxy never touches them.
+var ICON_BASE = 'https://crisjonks.is-a.dev/icons/';
+function iconUrl(name) { return ICON_BASE + name + '.svg'; }
+
+// [name, url, icon name]
 var SHORTCUTS = [
   ['YouTube',      'https://www.youtube.com',         'youtube'],
   ['Reddit',       'https://www.reddit.com',          'reddit'],
@@ -21,19 +27,16 @@ var SHORTCUTS = [
   ['WhatsApp',     'https://web.whatsapp.com',        'whatsapp'],
   ['ChatGPT',      'https://chatgpt.com',             'chatgpt'],
   ['Spotify',      'https://open.spotify.com',        'spotify'],
-  ['Telegram',     'https://web.telegram.org',        'telegram'],
   ['WeChat',       'https://web.wechat.com',          'wechat'],
   ['GitHub',       'https://github.com',              'github'],
   ['Claude',       'https://claude.ai',               'claude'],
   ['CoolMathGames','https://www.coolmathgames.com',   'coolmathgames'],
-  ['Lemon8',       'https://www.lemon8-app.com',      'lemon8'],
   ['Temu',         'https://www.temu.com',            'temu'],
   ['Amazon',       'https://www.amazon.com',          'amazon'],
-  ['Kakobuy',      'https://www.kakobuy.com',         'kakobuy'],
   ['Gemini',       'https://gemini.google.com',       'gemini']
 ];
 
-// cloak presets: tab title + icon (same-origin svg, so it can't be blocked)
+// cloak presets: tab title + icon
 var PRESETS = [
   { name: 'Google Drive', title: 'Google Drive',  icon: 'drive' },
   { name: 'Canvas',       title: 'Canvas',        icon: 'canvas' },
@@ -43,6 +46,10 @@ var PRESETS = [
 ];
 
 function $(id) { return document.getElementById(id); }
+
+// fullscreen button icons (Material Symbols)
+var ICON_FS      = 'M120-120v-193h60v133h133v60H120Zm527 0v-60h133v-133h60v193H647ZM120-647v-193h193v60H180v133h-60Zm660 0v-133H647v-60h193v193h-60Z';
+var ICON_FS_EXIT = 'M253-120v-133H120v-60h193v193h-60Zm394 0v-193h193v60H707v133h-60ZM120-647v-60h133v-133h60v193H120Zm527 0v-193h60v133h133v60H647Z';
 
 // ── EARLY CLOAK (before anything slow runs) ───────────────────────────
 function setFavicon(href) {
@@ -63,6 +70,8 @@ function readCloakStore() {
     cloak.auto    = s.autoBlank === true;   // new meaning, so it starts off
     cloak.title   = s.title   || '';
     cloak.favicon = s.favicon || '';
+    // older saves pointed at /icons/<name>.svg on this server
+    if (cloak.favicon.indexOf('/icons/') === 0) cloak.favicon = ICON_BASE + cloak.favicon.slice(7);
   } catch (e) {}
 }
 readCloakStore();
@@ -434,7 +443,7 @@ function createTab(url) {
     }
   }
 
-  tabs.push({ id: id, title: 'New Tab', favicon: null, url: '', history: [], historyIdx: -1, frame: frame, iframe: iframe });
+  tabs.push({ id: id, title: '', favicon: null, url: '', history: [], historyIdx: -1, frame: frame, iframe: iframe });
   renderTabs();
   switchTab(id);
   if (url) navigateTo(url, id);
@@ -494,7 +503,7 @@ function renderTabs() {
 
       var ttl = document.createElement('span');
       ttl.className = 'tab-title';
-      ttl.textContent = tab.title || 'New Tab';
+      ttl.textContent = tab.title || t('newTab');
 
       var cls = document.createElement('button');
       cls.className = 'tab-close';
@@ -685,7 +694,7 @@ function openCloaked(src) {
 function openInNewTab() {
   var tab = getTab(activeTabId);
   var src = (tab && tab.url) ? proxiedLink(tab.url) : location.origin + location.pathname;
-  if (!openCloaked(src)) alert('Allow popups for this site first.');
+  if (!openCloaked(src)) alert(t('allowPopups'));
 }
 
 // Auto-cloak: on load, move into an about:blank tab and send this tab to the panic URL.
@@ -771,11 +780,14 @@ function renderPresets() {
     b.title = p.name;
     b.setAttribute('aria-label', p.name);
     var img = document.createElement('img');
-    img.src = '/icons/' + p.icon + '.svg'; img.alt = '';
+    img.crossOrigin = 'anonymous';       // needed because this page is cross-origin isolated
+    img.alt = '';
+    img.onerror = function() { img.remove(); b.textContent = p.name.charAt(0); };
+    img.src = iconUrl(p.icon);
     b.appendChild(img);
     b.addEventListener('click', function() {
       $('cloak-title').value       = p.title;
-      $('cloak-favicon-url').value = '/icons/' + p.icon + '.svg';
+      $('cloak-favicon-url').value = iconUrl(p.icon);
       $('cloak-toggle').checked    = true;
       autosaveSettings();
     });
@@ -797,7 +809,10 @@ function renderShortcuts() {
     var a = document.createElement('a');
     a.className = 'shortcut'; a.href = '#'; a.dataset.url = s[1];
     var img = document.createElement('img');
-    img.src = '/icons/' + s[2] + '.svg'; img.alt = '';
+    img.crossOrigin = 'anonymous';       // needed because this page is cross-origin isolated
+    img.alt = '';
+    img.onerror = function() { img.style.visibility = 'hidden'; };
+    img.src = iconUrl(s[2]);
     var label = document.createElement('span');
     label.textContent = s[0];
     a.append(img, label);
@@ -810,7 +825,58 @@ function renderShortcuts() {
   });
 }
 
+// ── LANGUAGE ──────────────────────────────────────────────────────────
+function t(key, vars) {
+  var table = I18N[LANG] || I18N.en;
+  var str = table[key] != null ? table[key] : (I18N.en[key] != null ? I18N.en[key] : key);
+  if (vars) Object.keys(vars).forEach(function(k) { str = str.replace('{' + k + '}', vars[k]); });
+  return str;
+}
+function detectLang() {
+  var saved = localStorage.getItem('pysium_lang');
+  if (saved && I18N[saved]) return saved;
+  var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+  for (var i = 0; i < list.length; i++) {
+    var c = (list[i] || '').slice(0, 2).toLowerCase();
+    if (I18N[c]) return c;
+  }
+  return 'en';
+}
+function applyLang(code, persist) {
+  if (!I18N[code]) code = 'en';
+  LANG = code;
+  if (persist) { try { localStorage.setItem('pysium_lang', code); } catch (e) {} }
+
+  var meta = LANGS.filter(function(l) { return l.code === code; })[0] || {};
+  document.documentElement.lang = code;
+  document.documentElement.dir  = meta.rtl ? 'rtl' : 'ltr';
+
+  document.querySelectorAll('[data-i18n]').forEach(function(el) { el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(el) { el.placeholder = t(el.getAttribute('data-i18n-ph')); });
+  document.querySelectorAll('[data-i18n-title]').forEach(function(el) {
+    var txt = t(el.getAttribute('data-i18n-title'));
+    el.title = txt; el.setAttribute('aria-label', txt);
+  });
+  $('lang-select').setAttribute('aria-label', t('secLanguage'));
+
+  renderTabs();
+  refreshStats();
+}
+function renderLangSelect() {
+  var sel = $('lang-select');
+  LANGS.forEach(function(l) {
+    var o = document.createElement('option');
+    o.value = l.code; o.textContent = l.name;
+    sel.appendChild(o);
+  });
+  sel.value = LANG;
+  sel.addEventListener('change', function() { applyLang(sel.value, true); });
+}
+
 // ── DEVICE STATS ──────────────────────────────────────────────────────
+var batRef   = null;
+var lastPing;                       // undefined = not measured yet, null = failed
+
 function setStat(id, val, sub) {
   var el = $(id);
   if (!el) return;
@@ -821,55 +887,66 @@ function setStat(id, val, sub) {
 function fmtDur(s) {
   if (!isFinite(s) || s <= 0) return '';
   var h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
-  return h ? h + 'h ' + m + 'm' : m + 'm';
+  return h ? h + t('unitH') + ' ' + m + t('unitM') : m + t('unitM');
 }
 
+function updateBattery() {
+  if (!batRef) return;
+  var pct  = Math.round(batRef.level * 100);
+  var left = fmtDur(batRef.charging ? batRef.chargingTime : batRef.dischargingTime);
+  var base = batRef.charging ? t('battCharging') : (pct <= 20 ? t('battLow') : t('battery'));
+  var more = left ? t(batRef.charging ? 'toFull' : 'left', { t: left }) : '';
+  $('st-battery').hidden = false;
+  $('batt-pct').textContent    = pct + '%';
+  $('batt-status').textContent = base + (more ? ' · ' + more : '');
+  var fill = $('batt-fill');
+  if (fill) {
+    fill.setAttribute('width', (batRef.level * 31).toFixed(1));
+    fill.setAttribute('fill', pct <= 20 ? '#f87171' : pct <= 50 ? '#fbbf24' : '#6aa3ff');
+  }
+}
 function initBattery() {
   if (!navigator.getBattery) return;
   navigator.getBattery().then(function(bat) {
-    function update() {
-      var pct  = Math.round(bat.level * 100);
-      var left = fmtDur(bat.charging ? bat.chargingTime : bat.dischargingTime);
-      $('st-battery').hidden = false;
-      $('batt-pct').textContent = pct + '%';
-      $('batt-status').textContent = bat.charging
-        ? 'Charging' + (left ? ' · ' + left + ' to full' : '')
-        : (pct <= 20 ? 'Low' : 'Battery') + (left ? ' · ' + left + ' left' : '');
-      var fill = $('batt-fill');
-      if (fill) {
-        fill.setAttribute('width', (bat.level * 31).toFixed(1));
-        fill.setAttribute('fill', pct <= 20 ? '#f87171' : pct <= 50 ? '#fbbf24' : '#6aa3ff');
-      }
-    }
-    update();
+    batRef = bat;
+    updateBattery();
     ['levelchange', 'chargingchange', 'chargingtimechange', 'dischargingtimechange'].forEach(function(ev) {
-      bat.addEventListener(ev, update);
+      bat.addEventListener(ev, updateBattery);
     });
   }).catch(function() {});
 }
 
 function updateNet() {
   var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  if (!navigator.onLine) { setStat('st-net', 'Offline', 'Network'); return; }
+  if (!navigator.onLine) { setStat('st-net', t('statOffline'), t('statNetwork')); return; }
   if (c && (c.downlink || c.effectiveType)) {
     var bits = [];
     if (c.effectiveType) bits.push(c.effectiveType.toUpperCase());
     if (c.rtt) bits.push(c.rtt + ' ms');
-    setStat('st-net', c.downlink ? c.downlink + ' Mbps' : 'Online', bits.join(' · ') || 'Network');
+    setStat('st-net', c.downlink ? c.downlink + ' Mbps' : t('statOnline'), bits.join(' · ') || t('statNetwork'));
   } else {
-    setStat('st-net', 'Online', 'Network');
+    setStat('st-net', t('statOnline'), t('statNetwork'));
   }
+}
+function renderPing() {
+  if (lastPing === undefined) return;
+  setStat('st-ping', lastPing === null ? '—' : lastPing + ' ms', t('statPing'));
 }
 function measurePing() {
   var t0 = performance.now();
   fetch('/config.js?p=' + Date.now(), { cache: 'no-store' })
-    .then(function() { setStat('st-ping', Math.round(performance.now() - t0) + ' ms', 'Server ping'); })
-    .catch(function() { setStat('st-ping', '—', 'Server ping'); });
+    .then(function() { lastPing = Math.round(performance.now() - t0); renderPing(); })
+    .catch(function() { lastPing = null; renderPing(); });
 }
 function updateClock() {
-  var tz = '';
+  var tz = '', time;
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-  setStat('st-time', new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), tz.replace(/_/g, ' ') || 'Local time');
+  try { time = new Date().toLocaleTimeString(LANG, { hour: 'numeric', minute: '2-digit' }); }
+  catch (e) { time = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  setStat('st-time', time, tz.replace(/_/g, ' ') || t('statLocalTime'));
+}
+function refreshStats() {
+  updateBattery(); updateNet(); renderPing(); updateClock();
 }
 
 function initStats() {
@@ -882,15 +959,6 @@ function initStats() {
 
   measurePing();
   setInterval(measurePing, 10000);
-
-  if (navigator.deviceMemory) {
-    setStat('st-ram', (navigator.deviceMemory >= 8 ? '8+' : navigator.deviceMemory) + ' GB', 'Memory');
-  }
-  if (navigator.hardwareConcurrency) {
-    setStat('st-cpu', navigator.hardwareConcurrency + (navigator.hardwareConcurrency === 1 ? ' thread' : ' threads'), 'CPU');
-  }
-  var dpr = window.devicePixelRatio || 1;
-  setStat('st-screen', screen.width + '×' + screen.height, 'Display · ' + (Math.round(dpr * 100) / 100) + 'x');
 
   updateClock();
   setInterval(updateClock, 15000);
@@ -923,9 +991,8 @@ $('newtab-btn').addEventListener('click', openInNewTab);
 var fsBtn = $('fullscreen-btn');
 fsBtn.addEventListener('click', toggleFullscreen);
 document.addEventListener('fullscreenchange', function() {
-  fsBtn.innerHTML = document.fullscreenElement
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3v3a2 2 0 01-2 2H3m18 0h-3a2 2 0 01-2-2V3m0 18v-3a2 2 0 012-2h3M3 16h3a2 2 0 012 2v3"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg>';
+  var d = document.fullscreenElement ? ICON_FS_EXIT : ICON_FS;
+  fsBtn.innerHTML = '<svg viewBox="0 -960 960 960" fill="currentColor"><path d="' + d + '"/></svg>';
 });
 
 $('panic-btn').addEventListener('click', panic);
@@ -942,7 +1009,7 @@ $('shortcuts-close').addEventListener('click', function() { setPanel('shortcuts-
 
 // about:blank cloak of Pysium itself
 $('ab-cloak-btn').addEventListener('click', function() {
-  if (!openCloaked(location.origin + location.pathname)) alert('Allow popups for this site first.');
+  if (!openCloaked(location.origin + location.pathname)) alert(t('allowPopups'));
 });
 
 $('clear-history-btn').addEventListener('click', function() {
@@ -962,6 +1029,9 @@ $('clear-history-btn').addEventListener('click', function() {
 });
 
 // ── INIT ──────────────────────────────────────────────────────────────
+LANG = detectLang();
+renderLangSelect();
+applyLang(LANG, false);
 renderShortcuts();
 renderPresets();
 loadSettingsUI();
