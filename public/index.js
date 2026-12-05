@@ -13,6 +13,7 @@ var _tid           = 0;
 // so the proxy never touches them.
 var ICON_BASE = 'https://crisjonks.is-a.dev/icons/';
 function iconUrl(name) { return ICON_BASE + name + '.svg'; }
+var BG_URL = ICON_BASE + 'mountain.png';
 
 // [name, url, icon name]
 var SHORTCUTS = [
@@ -27,22 +28,20 @@ var SHORTCUTS = [
   ['WhatsApp',     'https://web.whatsapp.com',        'whatsapp'],
   ['ChatGPT',      'https://chatgpt.com',             'chatgpt'],
   ['Spotify',      'https://open.spotify.com',        'spotify'],
-  ['WeChat',       'https://web.wechat.com',          'wechat'],
   ['GitHub',       'https://github.com',              'github'],
   ['Claude',       'https://claude.ai',               'claude'],
-  ['CoolMathGames','https://www.coolmathgames.com',   'coolmathgames'],
-  ['Temu',         'https://www.temu.com',            'temu'],
   ['Amazon',       'https://www.amazon.com',          'amazon'],
   ['Gemini',       'https://gemini.google.com',       'gemini']
 ];
 
 // cloak presets: tab title + icon
+// (the icon is just the button picture; the favicon is what the tab actually gets)
 var PRESETS = [
-  { name: 'Google Drive', title: 'Google Drive',  icon: 'drive' },
-  { name: 'Canvas',       title: 'Canvas',        icon: 'canvas' },
-  { name: 'Classroom',    title: 'Classroom',     icon: 'classroom' },
-  { name: 'Google Docs',  title: 'Google Docs',   icon: 'docs' },
-  { name: 'Slides',       title: 'Slides',        icon: 'slides' }
+  { name: 'Google Drive', title: 'Google Drive', icon: 'drive',     favicon: 'https://drive.google.com/favicon.ico' },
+  { name: 'Canvas',       title: 'Canvas',       icon: 'canvas',    favicon: 'https://du11hjcvx0uqb.cloudfront.net/br/dist/images/favicon-e10d657a73.ico' },
+  { name: 'Classroom',    title: 'Classroom',    icon: 'classroom', favicon: 'https://ssl.gstatic.com/classroom/favicon.png' },
+  { name: 'Google Docs',  title: 'Google Docs',  icon: 'docs',      favicon: 'https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico' },
+  { name: 'Slides',       title: 'Slides',       icon: 'slides',    favicon: 'https://ssl.gstatic.com/docs/presentations/images/favicon5.ico' }
 ];
 
 function $(id) { return document.getElementById(id); }
@@ -50,6 +49,29 @@ function $(id) { return document.getElementById(id); }
 // fullscreen button icons (Material Symbols)
 var ICON_FS      = 'M120-120v-193h60v133h133v60H120Zm527 0v-60h133v-133h60v193H647ZM120-647v-193h193v60H180v133h-60Zm660 0v-133H647v-60h193v193h-60Z';
 var ICON_FS_EXIT = 'M253-120v-133H120v-60h193v193h-60Zm394 0v-193h193v60H707v133h-60ZM120-647v-60h133v-133h60v193H120Zm527 0v-193h60v133h133v60H647Z';
+
+// ── HOME BACKGROUND + WORDMARK ────────────────────────────────────────
+var splashStart = Date.now();
+
+// <img> with CORS instead of a CSS background, because this page is cross-origin isolated
+function loadHomeBg() {
+  var img = $('home-bg');
+  img.crossOrigin = 'anonymous';
+  img.onerror = function() { img.style.display = 'none'; };
+  img.src = BG_URL;
+}
+// one span per letter, so each letter can animate on its own
+function splitLetters(el) {
+  var text = el.getAttribute('aria-label') || el.textContent;
+  el.textContent = '';
+  text.split('').forEach(function(ch, i) {
+    var sp = document.createElement('span');
+    sp.className = 'wm-l'; sp.setAttribute('aria-hidden', 'true');
+    sp.style.setProperty('--i', i);
+    sp.textContent = ch;
+    el.appendChild(sp);
+  });
+}
 
 // ── EARLY CLOAK (before anything slow runs) ───────────────────────────
 function setFavicon(href) {
@@ -72,6 +94,8 @@ function readCloakStore() {
     cloak.favicon = s.favicon || '';
     // older saves pointed at /icons/<name>.svg on this server
     if (cloak.favicon.indexOf('/icons/') === 0) cloak.favicon = ICON_BASE + cloak.favicon.slice(7);
+    // a preset saved with its button picture gets the real favicon instead
+    PRESETS.forEach(function(p) { if (cloak.favicon === iconUrl(p.icon)) cloak.favicon = p.favicon; });
   } catch (e) {}
 }
 readCloakStore();
@@ -286,6 +310,7 @@ var SG_ICON = {
   recent: '<svg class="sg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
   search: '<svg class="sg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>'
 };
+var SG_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 var sg = { box: $('suggest-box'), items: [], idx: -1, owner: null, typed: '', seq: 0, timer: null };
 
 function positionSuggest() {
@@ -316,12 +341,34 @@ function renderSuggest() {
       sub.className = 'sg-sub'; sub.textContent = it.sub;
       row.appendChild(sub);
     }
+    if (it.type === 'page' || it.type === 'recent') {      // remembered by this browser, so it can be forgotten
+      var x = document.createElement('button');
+      x.className = 'sg-x'; x.type = 'button';
+      x.title = t('tipRemove'); x.setAttribute('aria-label', t('tipRemove'));
+      x.innerHTML = SG_X;
+      x.addEventListener('mousedown', function(e) { e.preventDefault(); e.stopPropagation(); forget(it); });
+      row.appendChild(x);
+    }
     // mousedown (not click) so the input keeps focus
     row.addEventListener('mousedown', function(e) { e.preventDefault(); pick(it); });
     sg.box.appendChild(row);
   });
   positionSuggest();
   sg.box.classList.add('open');
+}
+// remove one entry from history, which also stops it being autofilled
+function forget(it) {
+  if (it.type === 'page') {
+    delete hist.pages[it.value];
+    var host = hostOf(it.value), root = false;
+    try { var o = new URL(it.value); root = o.pathname === '/' && !o.search; } catch (e) {}
+    // removing a bare site (youtube.com) forgets everything under that site
+    if (root && host) Object.keys(hist.pages).forEach(function(k) { if (hostOf(k) === host) delete hist.pages[k]; });
+  } else if (it.type === 'recent') {
+    delete hist.searches[it.value];
+  }
+  saveHist();
+  if (sg.owner) { sg.owner.input.value = sg.typed; updateSuggest(sg.typed); }
 }
 function pick(it) {
   var owner = sg.owner;
@@ -375,6 +422,11 @@ function attachSuggest(input, wrap, submit, selectOnFocus) {
   input.addEventListener('keydown', function(e) {
     if (e.key === 'Backspace' || e.key === 'Delete') skipInline = true;
     var open = sg.box.classList.contains('open') && sg.owner === owner && sg.items.length;
+    if (e.key === 'Delete' && e.shiftKey && open && sg.idx >= 0) {     // Shift+Delete forgets the highlighted entry
+      e.preventDefault();
+      forget(sg.items[sg.idx]);
+      return;
+    }
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open) {
       e.preventDefault();
       var n = sg.items.length;
@@ -787,12 +839,68 @@ function renderPresets() {
     b.appendChild(img);
     b.addEventListener('click', function() {
       $('cloak-title').value       = p.title;
-      $('cloak-favicon-url').value = iconUrl(p.icon);
+      $('cloak-favicon-url').value = p.favicon;
       $('cloak-toggle').checked    = true;
       autosaveSettings();
     });
     row.appendChild(b);
   });
+}
+
+// ── SETTINGS POPUP ────────────────────────────────────────────────────
+function setSettings(open) {
+  var pop = $('settings-popup');
+  pop.classList.toggle('open', open);
+  pop.setAttribute('aria-hidden', open ? 'false' : 'true');
+  $('popup-backdrop').classList.toggle('open', open);   // so clicks over a site's iframe close it too
+  $('settings-btn').classList.toggle('on', open);
+  if (open) closeSuggest();
+}
+
+// ── THEMES ────────────────────────────────────────────────────────────
+var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+function chooseTheme(th) {
+  pysiumApplyTheme(th.color);
+  pysiumSaveTheme(th);
+  markTheme();
+}
+function markTheme() {
+  var cur = pysiumLoadTheme();
+  document.querySelectorAll('#theme-grid .swatch').forEach(function(sw) {
+    var isCustom = sw.classList.contains('custom');
+    var on = isCustom ? cur.id === 'custom' : (cur.id !== 'custom' && sw.dataset.color === cur.color.toLowerCase());
+    sw.classList.toggle('sel', on);
+    if (isCustom && on) sw.style.setProperty('--c', cur.color);
+    var c = isCustom && !on ? '#fff' : cur.id === 'custom' && isCustom ? cur.color : sw.dataset.color;
+    sw.style.color = pysiumHexLightness(c) > 0.6 ? '#0a1222' : '#fff';
+  });
+}
+function renderThemes() {
+  var grid = $('theme-grid'), cur = pysiumLoadTheme();
+  PYSIUM_THEMES.forEach(function(th) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'swatch';
+    b.style.setProperty('--c', th.color);
+    b.dataset.color = th.color;
+    b.setAttribute('aria-label', th.color);
+    b.innerHTML = CHECK_SVG;
+    b.addEventListener('click', function() { chooseTheme({ id: th.id, color: th.color }); });
+    grid.appendChild(b);
+  });
+  // pick any color; the rest of the palette is worked out from it
+  var lab = document.createElement('label');
+  lab.className = 'swatch custom';
+  lab.setAttribute('data-i18n-title', 'themeCustom');
+  lab.innerHTML = CHECK_SVG;
+  var inp = document.createElement('input');
+  inp.type = 'color';
+  inp.value = cur.id === 'custom' ? cur.color : '#3b82f6';
+  inp.addEventListener('input', function() { pysiumApplyTheme(inp.value); lab.style.setProperty('--c', inp.value); });  // live preview
+  inp.addEventListener('change', function() { chooseTheme({ id: 'custom', color: inp.value }); });
+  lab.appendChild(inp);
+  grid.appendChild(lab);
+  markTheme();
 }
 
 // ── SIDE PANELS ───────────────────────────────────────────────────────
@@ -837,7 +945,8 @@ function detectLang() {
   if (saved && I18N[saved]) return saved;
   var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
   for (var i = 0; i < list.length; i++) {
-    var c = (list[i] || '').slice(0, 2).toLowerCase();
+    var c = (list[i] || '').split('-')[0].toLowerCase();
+    c = { iw: 'he', tl: 'fil' }[c] || c;
     if (I18N[c]) return c;
   }
   return 'en';
@@ -902,7 +1011,7 @@ function updateBattery() {
   var fill = $('batt-fill');
   if (fill) {
     fill.setAttribute('width', (batRef.level * 31).toFixed(1));
-    fill.setAttribute('fill', pct <= 20 ? '#f87171' : pct <= 50 ? '#fbbf24' : '#6aa3ff');
+    fill.style.fill = pct <= 20 ? '#f87171' : pct <= 50 ? '#fbbf24' : '';   // default comes from the theme accent
   }
 }
 function initBattery() {
@@ -966,10 +1075,17 @@ function initStats() {
 
 // ── SPLASH SCREEN ─────────────────────────────────────────────────────
 function hideSplash() {
+  document.body.classList.add('ready');        // starts the home wordmark animation
   var splash = $('splash');
   if (!splash) return;
   splash.classList.add('splash-out');
-  setTimeout(function() { splash.remove(); }, 500);
+  setTimeout(function() { splash.remove(); }, 600);
+}
+// stay up for at least the intro, and until the proxy is ready (but never longer than 4.5s)
+function finishSplash() {
+  Promise.race([ensureTransport(), new Promise(function(r) { setTimeout(r, 4500); })]).then(function() {
+    setTimeout(hideSplash, Math.max(0, 1900 - (Date.now() - splashStart)));
+  });
 }
 
 // ── WIRE UP ───────────────────────────────────────────────────────────
@@ -985,6 +1101,15 @@ attachSuggest($('sj-address'), $('search-wrap'), function(v) {
   if (v) { navigateTo(v); $('sj-address').value = ''; }
 });
 
+// the magnifier on the home search bar searches whatever is typed
+$('search-go').addEventListener('click', function() {
+  var inp = $('sj-address'), v = inp.value.trim();
+  if (!v) { inp.focus(); return; }
+  closeSuggest();
+  navigateTo(v);
+  inp.value = '';
+});
+
 $('new-tab-btn').addEventListener('click', function() { createTab(); });
 $('newtab-btn').addEventListener('click', openInNewTab);
 
@@ -998,12 +1123,17 @@ document.addEventListener('fullscreenchange', function() {
 $('panic-btn').addEventListener('click', panic);
 document.addEventListener('keydown', function(e) {
   if (e.altKey && e.key.toLowerCase() === 'x') panic();
-  if (e.key === 'Escape') { setPanel('settings-panel', false); setPanel('shortcuts-panel', false); }
+  if (e.key === 'Escape') { setSettings(false); setPanel('shortcuts-panel', false); }
 });
 
-// side panels
-$('settings-btn').addEventListener('click', function() { togglePanel('settings-panel'); });
-$('settings-close').addEventListener('click', function() { setPanel('settings-panel', false); });
+// settings popup (top right) + shortcuts panel (left)
+$('settings-btn').addEventListener('click', function() { setSettings(!$('settings-popup').classList.contains('open')); });
+$('settings-close').addEventListener('click', function() { setSettings(false); });
+document.addEventListener('pointerdown', function(e) {
+  if (!$('settings-popup').classList.contains('open')) return;
+  if ($('settings-popup').contains(e.target) || $('settings-btn').contains(e.target)) return;
+  setSettings(false);
+});
 $('shortcuts-btn').addEventListener('click', function() { togglePanel('shortcuts-panel'); });
 $('shortcuts-close').addEventListener('click', function() { setPanel('shortcuts-panel', false); });
 
@@ -1016,9 +1146,9 @@ $('clear-history-btn').addEventListener('click', function() {
   hist = { pages: {}, searches: {} };
   try { localStorage.removeItem(HIST_KEY); } catch (e) {}
   sgCache = {};
-  var b = this, old = b.textContent;
-  b.textContent = 'Cleared';
-  setTimeout(function() { b.textContent = old; }, 1400);
+  var label = this.querySelector('span');
+  label.textContent = t('cleared');
+  setTimeout(function() { label.textContent = t('clearHistory'); }, 1400);
 });
 
 // settings save as you change them
@@ -1029,14 +1159,18 @@ $('clear-history-btn').addEventListener('click', function() {
 });
 
 // ── INIT ──────────────────────────────────────────────────────────────
+splitLetters($('wordmark'));
+splitLetters($('splash-name'));
+loadHomeBg();
 LANG = detectLang();
 renderLangSelect();
+renderThemes();
 applyLang(LANG, false);
 renderShortcuts();
 renderPresets();
 loadSettingsUI();
 initStats();
-setTimeout(hideSplash, 1400);
+finishSplash();
 
 createTab();
 updateNavBtns();

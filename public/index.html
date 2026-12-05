@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pysium</title>
   <link rel="icon" id="cloak-favicon" href="/favicon.ico" />
+  <script src="theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
@@ -16,7 +17,8 @@
 <div id="splash">
   <div id="splash-inner">
     <img id="splash-logo" src="/pysium.png" alt="" onerror="this.style.display='none'" />
-    <div id="splash-name">pysium</div>
+    <div id="splash-name" aria-label="pysium">pysium</div>
+    <div id="splash-bar"><i></i></div>
   </div>
 </div>
 
@@ -34,9 +36,6 @@
 <!-- MAIN SHELL -->
 <div id="main-shell">
   <div id="top-bar">
-    <button class="top-btn" id="home-btn" data-i18n-title="tipHome">
-      <svg viewBox="0 -960 960 960" fill="currentColor"><path d="M220-180h150v-250h220v250h150v-390L480-765 220-570v390Zm-60 60v-480l320-240 320 240v480H530v-250H430v250H160Zm320-353Z"/></svg>
-    </button>
     <button class="top-btn" id="back-btn" data-i18n-title="tipBack" disabled>
       <svg viewBox="0 -960 960 960" fill="currentColor"><path d="m274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z"/></svg>
     </button>
@@ -45,6 +44,9 @@
     </button>
     <button class="top-btn" id="reload-btn" data-i18n-title="tipReload">
       <svg viewBox="0 -960 960 960" fill="currentColor"><path d="M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-129h60v254H546v-60h168q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q83 0 152-47.5T728-393h62q-29 105-115 169t-195 64Z"/></svg>
+    </button>
+    <button class="top-btn" id="home-btn" data-i18n-title="tipHome">
+      <svg viewBox="0 -960 960 960" fill="currentColor"><path d="M220-180h150v-250h220v250h150v-390L480-765 220-570v390Zm-60 60v-480l320-240 320 240v480H530v-250H430v250H160Zm320-353Z"/></svg>
     </button>
     <div id="address-bar-wrap">
       <span id="lock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span>
@@ -60,6 +62,9 @@
     <button class="top-btn" id="panic-btn" data-i18n-title="tipPanic">
       <svg viewBox="0 -960 960 960" fill="currentColor"><path d="m393-165 279-335H492l36-286-253 366h154l-36 255Zm-73 85 40-280H160l360-520h80l-40 320h240L400-80h-80Zm154-396Z"/></svg>
     </button>
+    <button class="top-btn" id="settings-btn" data-i18n-title="settings" aria-haspopup="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </button>
   </div>
 
   <div id="body-row">
@@ -67,11 +72,16 @@
 
       <!-- HOME / NEW TAB -->
       <div id="home-page">
+        <img id="home-bg" alt="" />
+        <div id="home-scrim"></div>
+        <div id="home-scroll">
         <div id="home-inner">
-          <div id="wordmark">pysium</div>
+          <div id="wordmark" aria-label="pysium">pysium</div>
 
           <div id="search-wrap">
-            <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <button class="search-go" id="search-go" type="button" data-i18n-title="secSearch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            </button>
             <input id="sj-address" type="text" dir="auto" data-i18n-ph="phSearch" autocomplete="off" autocapitalize="off" spellcheck="false" />
           </div>
 
@@ -79,10 +89,6 @@
             <button class="pill-btn" id="shortcuts-btn">
               <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
               <span data-i18n="shortcuts"></span>
-            </button>
-            <button class="pill-btn" id="settings-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-              <span data-i18n="settings"></span>
             </button>
           </div>
 
@@ -100,6 +106,7 @@
             <div class="stat" id="st-ping" hidden><div class="stat-text"><span class="stat-val"></span><span class="stat-sub"></span></div></div>
             <div class="stat" id="st-time" hidden><div class="stat-text"><span class="stat-val"></span><span class="stat-sub"></span></div></div>
           </div>
+        </div>
         </div>
       </div>
 
@@ -119,8 +126,8 @@
       </div>
     </aside>
 
-    <!-- SETTINGS (right) -->
-    <aside class="side-panel right" id="settings-panel" aria-hidden="true">
+    <!-- SETTINGS (popup, top right) -->
+    <div class="popup" id="settings-popup" aria-hidden="true">
       <div class="panel-head">
         <span data-i18n="settings"></span>
         <button class="icon-btn" id="settings-close" data-i18n-title="tipClose">
@@ -134,6 +141,11 @@
           <div class="field-group">
             <select id="lang-select" aria-label="Language"></select>
           </div>
+        </section>
+
+        <section class="set-section">
+          <h3 data-i18n="secTheme"></h3>
+          <div id="theme-grid"></div>
         </section>
 
         <section class="set-section">
@@ -201,7 +213,8 @@
         </section>
 
       </div>
-    </aside>
+    </div>
+    <div id="popup-backdrop"></div>
   </div>
 </div>
 

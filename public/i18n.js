@@ -14,7 +14,21 @@ var LANGS = [
   { code: 'ko', name: '한국어' },
   { code: 'ar', name: 'العربية', rtl: true },
   { code: 'hi', name: 'हिन्दी' },
-  { code: 'tr', name: 'Türkçe' }
+  { code: 'tr', name: 'Türkçe' },
+  { code: 'pl', name: 'Polski' },
+  { code: 'uk', name: 'Українська' },
+  { code: 'vi', name: 'Tiếng Việt' },
+  { code: 'id', name: 'Bahasa Indonesia' },
+  { code: 'th', name: 'ไทย' },
+  { code: 'sv', name: 'Svenska' },
+  { code: 'el', name: 'Ελληνικά' },
+  { code: 'he', name: 'עברית', rtl: true },
+  { code: 'cs', name: 'Čeština' },
+  { code: 'ro', name: 'Română' },
+  { code: 'hu', name: 'Magyar' },
+  { code: 'fa', name: 'فارسی', rtl: true },
+  { code: 'bn', name: 'বাংলা' },
+  { code: 'fil', name: 'Filipino' }
 ];
 
 var I18N = {
@@ -34,6 +48,7 @@ var I18N = {
     allowPopups: "Allow popups for this site first.",
     battCharging: "Charging", battery: "Battery", battLow: "Low", toFull: "{t} to full", left: "{t} left",
     unitH: "h", unitM: "m",
+    secTheme: "Theme", themeCustom: "Custom color", tipRemove: "Remove",
     statNetwork: "Network", statOnline: "Online", statOffline: "Offline", statPing: "Server ping", statLocalTime: "Local time"
   },
   es: {
@@ -52,6 +67,7 @@ var I18N = {
     allowPopups: "Permite primero las ventanas emergentes para este sitio.",
     battCharging: "Cargando", battery: "Batería", battLow: "Baja", toFull: "{t} para completar", left: "quedan {t}",
     unitH: "h", unitM: "min",
+    secTheme: "Tema", themeCustom: "Color personalizado", tipRemove: "Quitar",
     statNetwork: "Red", statOnline: "En línea", statOffline: "Sin conexión", statPing: "Ping del servidor", statLocalTime: "Hora local"
   },
   fr: {
@@ -70,6 +86,7 @@ var I18N = {
     allowPopups: "Autorisez d'abord les fenêtres contextuelles pour ce site.",
     battCharging: "En charge", battery: "Batterie", battLow: "Faible", toFull: "{t} avant charge complète", left: "{t} restantes",
     unitH: "h", unitM: "min",
+    secTheme: "Thème", themeCustom: "Couleur personnalisée", tipRemove: "Supprimer",
     statNetwork: "Réseau", statOnline: "En ligne", statOffline: "Hors ligne", statPing: "Ping du serveur", statLocalTime: "Heure locale"
   },
   de: {
@@ -88,6 +105,7 @@ var I18N = {
     allowPopups: "Erlaube zuerst Pop-ups für diese Seite.",
     battCharging: "Wird geladen", battery: "Akku", battLow: "Niedrig", toFull: "{t} bis voll", left: "noch {t}",
     unitH: "Std.", unitM: "Min.",
+    secTheme: "Design", themeCustom: "Eigene Farbe", tipRemove: "Entfernen",
     statNetwork: "Netzwerk", statOnline: "Online", statOffline: "Offline", statPing: "Server-Ping", statLocalTime: "Ortszeit"
   },
   pt: {
@@ -106,6 +124,7 @@ var I18N = {
     allowPopups: "Permita pop-ups para este site primeiro.",
     battCharging: "Carregando", battery: "Bateria", battLow: "Baixa", toFull: "{t} para carga total", left: "{t} restantes",
     unitH: "h", unitM: "min",
+    secTheme: "Tema", themeCustom: "Cor personalizada", tipRemove: "Remover",
     statNetwork: "Rede", statOnline: "Online", statOffline: "Offline", statPing: "Ping do servidor", statLocalTime: "Hora local"
   },
   it: {
@@ -124,6 +143,7 @@ var I18N = {
     allowPopups: "Consenti prima i popup per questo sito.",
     battCharging: "In carica", battery: "Batteria", battLow: "Bassa", toFull: "{t} alla carica completa", left: "{t} rimanenti",
     unitH: "h", unitM: "min",
+    secTheme: "Tema", themeCustom: "Colore personalizzato", tipRemove: "Rimuovi",
     statNetwork: "Rete", statOnline: "Online", statOffline: "Offline", statPing: "Ping del server", statLocalTime: "Ora locale"
   },
   nl: {
@@ -142,6 +162,7 @@ var I18N = {
     allowPopups: "Sta eerst pop-ups toe voor deze site.",
     battCharging: "Opladen", battery: "Batterij", battLow: "Laag", toFull: "{t} tot vol", left: "nog {t}",
     unitH: "u", unitM: "min",
+    secTheme: "Thema", themeCustom: "Eigen kleur", tipRemove: "Verwijderen",
     statNetwork: "Netwerk", statOnline: "Online", statOffline: "Offline", statPing: "Serverping", statLocalTime: "Lokale tijd"
   },
   ru: {
@@ -160,6 +181,7 @@ var I18N = {
     allowPopups: "Сначала разрешите всплывающие окна для этого сайта.",
     battCharging: "Зарядка", battery: "Батарея", battLow: "Низкий заряд", toFull: "{t} до полной", left: "осталось {t}",
     unitH: "ч", unitM: "мин",
+    secTheme: "Тема", themeCustom: "Свой цвет", tipRemove: "Удалить",
     statNetwork: "Сеть", statOnline: "Онлайн", statOffline: "Нет сети", statPing: "Пинг сервера", statLocalTime: "Местное время"
   },
   zh: {
@@ -178,6 +200,7 @@ var I18N = {
     allowPopups: "请先允许此网站的弹出窗口。",
     battCharging: "充电中", battery: "电池", battLow: "电量低", toFull: "还需 {t} 充满", left: "剩余 {t}",
     unitH: "小时", unitM: "分钟",
+    secTheme: "主题", themeCustom: "自定义颜色", tipRemove: "移除",
     statNetwork: "网络", statOnline: "在线", statOffline: "离线", statPing: "服务器延迟", statLocalTime: "本地时间"
   },
   ja: {
@@ -196,6 +219,7 @@ var I18N = {
     allowPopups: "先にこのサイトのポップアップを許可してください。",
     battCharging: "充電中", battery: "バッテリー", battLow: "残量わずか", toFull: "満充電まで {t}", left: "残り {t}",
     unitH: "時間", unitM: "分",
+    secTheme: "テーマ", themeCustom: "カスタムカラー", tipRemove: "削除",
     statNetwork: "ネットワーク", statOnline: "オンライン", statOffline: "オフライン", statPing: "サーバー Ping", statLocalTime: "現地時刻"
   },
   ko: {
@@ -214,6 +238,7 @@ var I18N = {
     allowPopups: "먼저 이 사이트의 팝업을 허용해 주세요.",
     battCharging: "충전 중", battery: "배터리", battLow: "부족", toFull: "완충까지 {t}", left: "{t} 남음",
     unitH: "시간", unitM: "분",
+    secTheme: "테마", themeCustom: "사용자 지정 색상", tipRemove: "삭제",
     statNetwork: "네트워크", statOnline: "온라인", statOffline: "오프라인", statPing: "서버 핑", statLocalTime: "현지 시간"
   },
   ar: {
@@ -232,6 +257,7 @@ var I18N = {
     allowPopups: "اسمح أولًا بالنوافذ المنبثقة لهذا الموقع.",
     battCharging: "يتم الشحن", battery: "البطارية", battLow: "منخفضة", toFull: "{t} حتى الامتلاء", left: "متبقي {t}",
     unitH: "س", unitM: "د",
+    secTheme: "المظهر", themeCustom: "لون مخصص", tipRemove: "إزالة",
     statNetwork: "الشبكة", statOnline: "متصل", statOffline: "غير متصل", statPing: "زمن استجابة الخادم", statLocalTime: "الوقت المحلي"
   },
   hi: {
@@ -250,6 +276,7 @@ var I18N = {
     allowPopups: "पहले इस साइट के लिए पॉपअप की अनुमति दें।",
     battCharging: "चार्ज हो रही है", battery: "बैटरी", battLow: "कम", toFull: "फुल होने में {t}", left: "{t} बाकी",
     unitH: "घं", unitM: "मि",
+    secTheme: "थीम", themeCustom: "कस्टम रंग", tipRemove: "हटाएँ",
     statNetwork: "नेटवर्क", statOnline: "ऑनलाइन", statOffline: "ऑफ़लाइन", statPing: "सर्वर पिंग", statLocalTime: "स्थानीय समय"
   },
   tr: {
@@ -268,6 +295,203 @@ var I18N = {
     allowPopups: "Önce bu site için açılır pencerelere izin ver.",
     battCharging: "Şarj oluyor", battery: "Pil", battLow: "Düşük", toFull: "Dolmasına {t}", left: "{t} kaldı",
     unitH: "sa", unitM: "dk",
+    secTheme: "Tema", themeCustom: "Özel renk", tipRemove: "Kaldır",
     statNetwork: "Ağ", statOnline: "Çevrimiçi", statOffline: "Çevrimdışı", statPing: "Sunucu pingi", statLocalTime: "Yerel saat"
+  },
+  pl: {
+    newTab: "Nowa karta", tipHome: "Strona główna", tipBack: "Wstecz", tipForward: "Dalej",
+    tipReload: "Odśwież", tipOpenNew: "Otwórz w nowej karcie", tipFullscreen: "Pełny ekran", tipPanic: "Panika (Alt+X)",
+    tipClose: "Zamknij", phAddress: "Wyszukaj lub wpisz adres URL", phSearch: "Szukaj w internecie lub wpisz adres URL", shortcuts: "Skróty",
+    settings: "Ustawienia", secLanguage: "Język", secTheme: "Motyw", themeCustom: "Własny kolor",
+    tipRemove: "Usuń", secCloak: "Kamuflaż", secPanic: "Panika", secSearch: "Wyszukiwanie",
+    cloakEnable: "Włącz kamuflaż", cloakEnableDesc: "Użyj własnego tytułu i ikony karty", cloakAuto: "Automatyczny kamuflaż", cloakAutoDesc: "Po załadowaniu otwiera stronę w karcie about:blank i przekierowuje tę kartę na Twój adres paniki",
+    tabTitle: "Tytuł karty", faviconUrl: "Adres URL favicony", presets: "Szybkie ustawienia", openBlank: "Otwórz w karcie about:blank",
+    panicUrl: "Adres przekierowania", panicHint: "Alt+X lub przycisk błyskawicy natychmiast przeniesie Cię tutaj.", searchEngine: "Wyszukiwarka", suggestions: "Podpowiedzi wyszukiwania",
+    suggestionsDesc: "Pokazuj podpowiedzi wyszukiwarki podczas pisania", clearHistory: "Wyczyść zapamiętane strony i wyszukiwania", cleared: "Wyczyszczono", allowPopups: "Najpierw zezwól na wyskakujące okna dla tej strony.",
+    battCharging: "Ładowanie", battery: "Bateria", battLow: "Niski poziom", toFull: "{t} do pełna",
+    left: "zostało {t}", unitH: "godz.", unitM: "min", statNetwork: "Sieć",
+    statOnline: "Online", statOffline: "Offline", statPing: "Ping serwera", statLocalTime: "Czas lokalny"
+  },
+  uk: {
+    newTab: "Нова вкладка", tipHome: "Головна", tipBack: "Назад", tipForward: "Вперед",
+    tipReload: "Оновити", tipOpenNew: "Відкрити в новій вкладці", tipFullscreen: "На весь екран", tipPanic: "Паніка (Alt+X)",
+    tipClose: "Закрити", phAddress: "Введіть запит або URL", phSearch: "Шукайте в інтернеті або введіть URL", shortcuts: "Ярлики",
+    settings: "Налаштування", secLanguage: "Мова", secTheme: "Тема", themeCustom: "Власний колір",
+    tipRemove: "Видалити", secCloak: "Маскування", secPanic: "Паніка", secSearch: "Пошук",
+    cloakEnable: "Увімкнути маскування", cloakEnableDesc: "Власна назва та значок вкладки", cloakAuto: "Автомаскування", cloakAutoDesc: "Під час завантаження відкриває сайт у вкладці about:blank, а цю вкладку перенаправляє на вашу URL-адресу паніки",
+    tabTitle: "Назва вкладки", faviconUrl: "URL значка", presets: "Швидкі пресети", openBlank: "Відкрити у вкладці about:blank",
+    panicUrl: "URL перенаправлення", panicHint: "Alt+X або кнопка з блискавкою миттєво переносить вас сюди.", searchEngine: "Пошукова система", suggestions: "Пошукові підказки",
+    suggestionsDesc: "Показувати підказки пошукової системи під час введення", clearHistory: "Очистити збережені сайти та запити", cleared: "Очищено", allowPopups: "Спочатку дозвольте спливаючі вікна для цього сайту.",
+    battCharging: "Заряджається", battery: "Батарея", battLow: "Низький заряд", toFull: "{t} до повного",
+    left: "залишилось {t}", unitH: "год", unitM: "хв", statNetwork: "Мережа",
+    statOnline: "Онлайн", statOffline: "Офлайн", statPing: "Пінг сервера", statLocalTime: "Місцевий час"
+  },
+  vi: {
+    newTab: "Thẻ mới", tipHome: "Trang chủ", tipBack: "Quay lại", tipForward: "Tiến",
+    tipReload: "Tải lại", tipOpenNew: "Mở trong thẻ mới", tipFullscreen: "Toàn màn hình", tipPanic: "Khẩn cấp (Alt+X)",
+    tipClose: "Đóng", phAddress: "Tìm kiếm hoặc nhập URL", phSearch: "Tìm kiếm trên web hoặc nhập URL", shortcuts: "Lối tắt",
+    settings: "Cài đặt", secLanguage: "Ngôn ngữ", secTheme: "Giao diện", themeCustom: "Màu tùy chỉnh",
+    tipRemove: "Xóa", secCloak: "Ngụy trang", secPanic: "Khẩn cấp", secSearch: "Tìm kiếm",
+    cloakEnable: "Bật ngụy trang", cloakEnableDesc: "Dùng tiêu đề và biểu tượng thẻ tùy chỉnh", cloakAuto: "Tự động ngụy trang", cloakAutoDesc: "Khi tải, mở trang trong thẻ about:blank và chuyển thẻ này đến URL khẩn cấp của bạn",
+    tabTitle: "Tiêu đề thẻ", faviconUrl: "URL favicon", presets: "Mẫu nhanh", openBlank: "Mở trong thẻ about:blank",
+    panicUrl: "URL chuyển hướng", panicHint: "Nhấn Alt+X hoặc nút tia chớp để chuyển đến đây ngay lập tức.", searchEngine: "Công cụ tìm kiếm", suggestions: "Gợi ý tìm kiếm",
+    suggestionsDesc: "Hiển thị gợi ý từ công cụ tìm kiếm khi bạn gõ", clearHistory: "Xóa các trang và tìm kiếm đã nhớ", cleared: "Đã xóa", allowPopups: "Hãy cho phép cửa sổ bật lên cho trang này trước.",
+    battCharging: "Đang sạc", battery: "Pin", battLow: "Yếu", toFull: "{t} nữa đầy",
+    left: "còn {t}", unitH: "giờ", unitM: "phút", statNetwork: "Mạng",
+    statOnline: "Trực tuyến", statOffline: "Ngoại tuyến", statPing: "Ping máy chủ", statLocalTime: "Giờ địa phương"
+  },
+  id: {
+    newTab: "Tab baru", tipHome: "Beranda", tipBack: "Kembali", tipForward: "Maju",
+    tipReload: "Muat ulang", tipOpenNew: "Buka di tab baru", tipFullscreen: "Layar penuh", tipPanic: "Darurat (Alt+X)",
+    tipClose: "Tutup", phAddress: "Cari atau masukkan URL", phSearch: "Cari di web atau masukkan URL", shortcuts: "Pintasan",
+    settings: "Pengaturan", secLanguage: "Bahasa", secTheme: "Tema", themeCustom: "Warna kustom",
+    tipRemove: "Hapus", secCloak: "Penyamaran", secPanic: "Darurat", secSearch: "Pencarian",
+    cloakEnable: "Aktifkan penyamaran", cloakEnableDesc: "Gunakan judul dan ikon tab kustom", cloakAuto: "Penyamaran otomatis", cloakAutoDesc: "Saat dimuat, buka situs di tab about:blank dan arahkan tab ini ke URL darurat Anda",
+    tabTitle: "Judul tab", faviconUrl: "URL favicon", presets: "Preset cepat", openBlank: "Buka di tab about:blank",
+    panicUrl: "URL pengalihan", panicHint: "Alt+X atau tombol petir langsung membawa Anda ke sini.", searchEngine: "Mesin pencari", suggestions: "Saran pencarian",
+    suggestionsDesc: "Tampilkan saran dari mesin pencari saat Anda mengetik", clearHistory: "Hapus situs dan pencarian yang diingat", cleared: "Terhapus", allowPopups: "Izinkan pop-up untuk situs ini terlebih dahulu.",
+    battCharging: "Mengisi daya", battery: "Baterai", battLow: "Rendah", toFull: "{t} lagi penuh",
+    left: "sisa {t}", unitH: "j", unitM: "mnt", statNetwork: "Jaringan",
+    statOnline: "Online", statOffline: "Offline", statPing: "Ping server", statLocalTime: "Waktu lokal"
+  },
+  th: {
+    newTab: "แท็บใหม่", tipHome: "หน้าแรก", tipBack: "ย้อนกลับ", tipForward: "ไปข้างหน้า",
+    tipReload: "โหลดซ้ำ", tipOpenNew: "เปิดในแท็บใหม่", tipFullscreen: "เต็มหน้าจอ", tipPanic: "ฉุกเฉิน (Alt+X)",
+    tipClose: "ปิด", phAddress: "ค้นหาหรือป้อน URL", phSearch: "ค้นหาในเว็บหรือป้อน URL", shortcuts: "ทางลัด",
+    settings: "การตั้งค่า", secLanguage: "ภาษา", secTheme: "ธีม", themeCustom: "สีที่กำหนดเอง",
+    tipRemove: "ลบ", secCloak: "การพรางตัว", secPanic: "ฉุกเฉิน", secSearch: "ค้นหา",
+    cloakEnable: "เปิดใช้การพรางตัว", cloakEnableDesc: "ใช้ชื่อและไอคอนแท็บที่กำหนดเอง", cloakAuto: "พรางตัวอัตโนมัติ", cloakAutoDesc: "เมื่อโหลด จะเปิดเว็บไซต์ในแท็บ about:blank และส่งแท็บนี้ไปยัง URL ฉุกเฉินของคุณ",
+    tabTitle: "ชื่อแท็บ", faviconUrl: "URL ของ favicon", presets: "ค่าที่ตั้งไว้ล่วงหน้า", openBlank: "เปิดในแท็บ about:blank",
+    panicUrl: "URL เปลี่ยนเส้นทาง", panicHint: "กด Alt+X หรือปุ่มสายฟ้าเพื่อไปที่นี่ทันที", searchEngine: "เครื่องมือค้นหา", suggestions: "คำแนะนำการค้นหา",
+    suggestionsDesc: "แสดงคำแนะนำจากเครื่องมือค้นหาขณะที่คุณพิมพ์", clearHistory: "ล้างเว็บไซต์และการค้นหาที่จำไว้", cleared: "ล้างแล้ว", allowPopups: "โปรดอนุญาตป๊อปอัปสำหรับเว็บไซต์นี้ก่อน",
+    battCharging: "กำลังชาร์จ", battery: "แบตเตอรี่", battLow: "ต่ำ", toFull: "อีก {t} จะเต็ม",
+    left: "เหลือ {t}", unitH: "ชม.", unitM: "นาที", statNetwork: "เครือข่าย",
+    statOnline: "ออนไลน์", statOffline: "ออฟไลน์", statPing: "ปิงเซิร์ฟเวอร์", statLocalTime: "เวลาท้องถิ่น"
+  },
+  sv: {
+    newTab: "Ny flik", tipHome: "Startsida", tipBack: "Tillbaka", tipForward: "Framåt",
+    tipReload: "Ladda om", tipOpenNew: "Öppna i ny flik", tipFullscreen: "Helskärm", tipPanic: "Panik (Alt+X)",
+    tipClose: "Stäng", phAddress: "Sök eller ange en webbadress", phSearch: "Sök på webben eller ange en webbadress", shortcuts: "Genvägar",
+    settings: "Inställningar", secLanguage: "Språk", secTheme: "Tema", themeCustom: "Egen färg",
+    tipRemove: "Ta bort", secCloak: "Kamouflage", secPanic: "Panik", secSearch: "Sök",
+    cloakEnable: "Aktivera kamouflage", cloakEnableDesc: "Använd en egen fliktitel och ikon", cloakAuto: "Automatiskt kamouflage", cloakAutoDesc: "Öppnar webbplatsen i en about:blank-flik vid inläsning och skickar den här fliken till din paniklänk",
+    tabTitle: "Fliktitel", faviconUrl: "Favicon-URL", presets: "Snabbval", openBlank: "Öppna i about:blank-flik",
+    panicUrl: "Omdirigerings-URL", panicHint: "Alt+X eller blixtknappen tar dig hit direkt.", searchEngine: "Sökmotor", suggestions: "Sökförslag",
+    suggestionsDesc: "Visa förslag från din sökmotor medan du skriver", clearHistory: "Rensa sparade webbplatser och sökningar", cleared: "Rensat", allowPopups: "Tillåt popup-fönster för den här webbplatsen först.",
+    battCharging: "Laddar", battery: "Batteri", battLow: "Lågt", toFull: "{t} till fullt",
+    left: "{t} kvar", unitH: "tim", unitM: "min", statNetwork: "Nätverk",
+    statOnline: "Online", statOffline: "Offline", statPing: "Serverping", statLocalTime: "Lokal tid"
+  },
+  el: {
+    newTab: "Νέα καρτέλα", tipHome: "Αρχική", tipBack: "Πίσω", tipForward: "Εμπρός",
+    tipReload: "Ανανέωση", tipOpenNew: "Άνοιγμα σε νέα καρτέλα", tipFullscreen: "Πλήρης οθόνη", tipPanic: "Πανικός (Alt+X)",
+    tipClose: "Κλείσιμο", phAddress: "Αναζήτηση ή εισαγωγή URL", phSearch: "Αναζητήστε στον ιστό ή εισαγάγετε URL", shortcuts: "Συντομεύσεις",
+    settings: "Ρυθμίσεις", secLanguage: "Γλώσσα", secTheme: "Θέμα", themeCustom: "Προσαρμοσμένο χρώμα",
+    tipRemove: "Κατάργηση", secCloak: "Απόκρυψη", secPanic: "Πανικός", secSearch: "Αναζήτηση",
+    cloakEnable: "Ενεργοποίηση απόκρυψης", cloakEnableDesc: "Χρήση προσαρμοσμένου τίτλου και εικονιδίου καρτέλας", cloakAuto: "Αυτόματη απόκρυψη", cloakAutoDesc: "Κατά τη φόρτωση, ανοίγει τον ιστότοπο σε καρτέλα about:blank και μεταφέρει αυτή την καρτέλα στο URL πανικού σας",
+    tabTitle: "Τίτλος καρτέλας", faviconUrl: "URL favicon", presets: "Γρήγορες προεπιλογές", openBlank: "Άνοιγμα σε καρτέλα about:blank",
+    panicUrl: "URL ανακατεύθυνσης", panicHint: "Το Alt+X ή το κουμπί κεραυνού σας μεταφέρει εδώ αμέσως.", searchEngine: "Μηχανή αναζήτησης", suggestions: "Προτάσεις αναζήτησης",
+    suggestionsDesc: "Εμφάνιση προτάσεων από τη μηχανή αναζήτησης καθώς πληκτρολογείτε", clearHistory: "Εκκαθάριση αποθηκευμένων ιστότοπων και αναζητήσεων", cleared: "Εκκαθαρίστηκε", allowPopups: "Επιτρέψτε πρώτα τα αναδυόμενα παράθυρα για αυτόν τον ιστότοπο.",
+    battCharging: "Φόρτιση", battery: "Μπαταρία", battLow: "Χαμηλή", toFull: "{t} για πλήρη φόρτιση",
+    left: "απομένουν {t}", unitH: "ώ", unitM: "λ", statNetwork: "Δίκτυο",
+    statOnline: "Συνδεδεμένο", statOffline: "Εκτός σύνδεσης", statPing: "Ping διακομιστή", statLocalTime: "Τοπική ώρα"
+  },
+  he: {
+    newTab: "כרטיסייה חדשה", tipHome: "דף הבית", tipBack: "אחורה", tipForward: "קדימה",
+    tipReload: "רענון", tipOpenNew: "פתיחה בכרטיסייה חדשה", tipFullscreen: "מסך מלא", tipPanic: "חירום (Alt+X)",
+    tipClose: "סגירה", phAddress: "חיפוש או הזנת כתובת URL", phSearch: "חיפוש באינטרנט או הזנת כתובת URL", shortcuts: "קיצורי דרך",
+    settings: "הגדרות", secLanguage: "שפה", secTheme: "ערכת נושא", themeCustom: "צבע מותאם אישית",
+    tipRemove: "הסרה", secCloak: "הסוואה", secPanic: "חירום", secSearch: "חיפוש",
+    cloakEnable: "הפעלת הסוואה", cloakEnableDesc: "שימוש בכותרת ובסמל מותאמים אישית לכרטיסייה", cloakAuto: "הסוואה אוטומטית", cloakAutoDesc: "בעת הטעינה, פותח את האתר בכרטיסיית about:blank ומעביר את הכרטיסייה הזו לכתובת החירום שלך",
+    tabTitle: "כותרת הכרטיסייה", faviconUrl: "כתובת Favicon", presets: "הגדרות מהירות", openBlank: "פתיחה בכרטיסיית about:blank",
+    panicUrl: "כתובת להפניה", panicHint: "Alt+X או כפתור הברק יעבירו אותך לכאן מיד.", searchEngine: "מנוע חיפוש", suggestions: "הצעות חיפוש",
+    suggestionsDesc: "הצגת הצעות ממנוע החיפוש בזמן ההקלדה", clearHistory: "מחיקת אתרים וחיפושים שנשמרו", cleared: "נמחק", allowPopups: "יש לאפשר תחילה חלונות קופצים לאתר זה.",
+    battCharging: "בטעינה", battery: "סוללה", battLow: "נמוכה", toFull: "{t} עד לטעינה מלאה",
+    left: "נותרו {t}", unitH: "שע׳", unitM: "דק׳", statNetwork: "רשת",
+    statOnline: "מחובר", statOffline: "לא מחובר", statPing: "פינג לשרת", statLocalTime: "שעה מקומית"
+  },
+  cs: {
+    newTab: "Nová karta", tipHome: "Domů", tipBack: "Zpět", tipForward: "Vpřed",
+    tipReload: "Obnovit", tipOpenNew: "Otevřít na nové kartě", tipFullscreen: "Celá obrazovka", tipPanic: "Panika (Alt+X)",
+    tipClose: "Zavřít", phAddress: "Hledejte nebo zadejte adresu URL", phSearch: "Hledejte na webu nebo zadejte adresu URL", shortcuts: "Zástupci",
+    settings: "Nastavení", secLanguage: "Jazyk", secTheme: "Motiv", themeCustom: "Vlastní barva",
+    tipRemove: "Odebrat", secCloak: "Maskování", secPanic: "Panika", secSearch: "Hledání",
+    cloakEnable: "Zapnout maskování", cloakEnableDesc: "Použít vlastní název a ikonu karty", cloakAuto: "Automatické maskování", cloakAutoDesc: "Po načtení otevře web na kartě about:blank a tuto kartu přesměruje na vaši adresu paniky",
+    tabTitle: "Název karty", faviconUrl: "Adresa URL favicony", presets: "Rychlé předvolby", openBlank: "Otevřít na kartě about:blank",
+    panicUrl: "Adresa přesměrování", panicHint: "Alt+X nebo tlačítko blesku vás okamžitě přesune sem.", searchEngine: "Vyhledávač", suggestions: "Návrhy hledání",
+    suggestionsDesc: "Zobrazovat návrhy vyhledávače během psaní", clearHistory: "Vymazat zapamatované weby a hledání", cleared: "Vymazáno", allowPopups: "Nejprve povolte vyskakovací okna pro tento web.",
+    battCharging: "Nabíjení", battery: "Baterie", battLow: "Nízká", toFull: "{t} do plného nabití",
+    left: "zbývá {t}", unitH: "h", unitM: "min", statNetwork: "Síť",
+    statOnline: "Online", statOffline: "Offline", statPing: "Ping serveru", statLocalTime: "Místní čas"
+  },
+  ro: {
+    newTab: "Filă nouă", tipHome: "Acasă", tipBack: "Înapoi", tipForward: "Înainte",
+    tipReload: "Reîncarcă", tipOpenNew: "Deschide într-o filă nouă", tipFullscreen: "Ecran complet", tipPanic: "Panică (Alt+X)",
+    tipClose: "Închide", phAddress: "Caută sau introdu o adresă URL", phSearch: "Caută pe web sau introdu o adresă URL", shortcuts: "Comenzi rapide",
+    settings: "Setări", secLanguage: "Limbă", secTheme: "Temă", themeCustom: "Culoare personalizată",
+    tipRemove: "Elimină", secCloak: "Camuflaj", secPanic: "Panică", secSearch: "Căutare",
+    cloakEnable: "Activează camuflajul", cloakEnableDesc: "Folosește un titlu și o pictogramă personalizate pentru filă", cloakAuto: "Camuflaj automat", cloakAutoDesc: "La încărcare, deschide site-ul într-o filă about:blank și trimite această filă la adresa ta de panică",
+    tabTitle: "Titlul filei", faviconUrl: "URL favicon", presets: "Presetări rapide", openBlank: "Deschide într-o filă about:blank",
+    panicUrl: "URL de redirecționare", panicHint: "Alt+X sau butonul fulger te trimite aici instantaneu.", searchEngine: "Motor de căutare", suggestions: "Sugestii de căutare",
+    suggestionsDesc: "Afișează sugestii de la motorul de căutare în timp ce scrii", clearHistory: "Șterge site-urile și căutările memorate", cleared: "Șters", allowPopups: "Permite mai întâi ferestrele pop-up pentru acest site.",
+    battCharging: "Se încarcă", battery: "Baterie", battLow: "Scăzută", toFull: "{t} până la încărcare completă",
+    left: "mai are {t}", unitH: "h", unitM: "min", statNetwork: "Rețea",
+    statOnline: "Online", statOffline: "Offline", statPing: "Ping server", statLocalTime: "Ora locală"
+  },
+  hu: {
+    newTab: "Új lap", tipHome: "Kezdőlap", tipBack: "Vissza", tipForward: "Előre",
+    tipReload: "Újratöltés", tipOpenNew: "Megnyitás új lapon", tipFullscreen: "Teljes képernyő", tipPanic: "Pánik (Alt+X)",
+    tipClose: "Bezárás", phAddress: "Keresés vagy URL megadása", phSearch: "Keresés a weben vagy URL megadása", shortcuts: "Gyorsparancsok",
+    settings: "Beállítások", secLanguage: "Nyelv", secTheme: "Téma", themeCustom: "Egyéni szín",
+    tipRemove: "Eltávolítás", secCloak: "Álcázás", secPanic: "Pánik", secSearch: "Keresés",
+    cloakEnable: "Álcázás bekapcsolása", cloakEnableDesc: "Egyéni lapcím és ikon használata", cloakAuto: "Automatikus álcázás", cloakAutoDesc: "Betöltéskor megnyitja az oldalt egy about:blank lapon, ezt a lapot pedig a pánik URL-re irányítja",
+    tabTitle: "Lap címe", faviconUrl: "Favicon URL", presets: "Gyorsbeállítások", openBlank: "Megnyitás about:blank lapon",
+    panicUrl: "Átirányítási URL", panicHint: "Az Alt+X vagy a villám gomb azonnal ide visz.", searchEngine: "Keresőmotor", suggestions: "Keresési javaslatok",
+    suggestionsDesc: "Javaslatok megjelenítése a keresőmotorból gépelés közben", clearHistory: "Megjegyzett oldalak és keresések törlése", cleared: "Törölve", allowPopups: "Először engedélyezd a felugró ablakokat ezen az oldalon.",
+    battCharging: "Töltés", battery: "Akkumulátor", battLow: "Alacsony", toFull: "{t} a teljes töltésig",
+    left: "{t} van hátra", unitH: "ó", unitM: "p", statNetwork: "Hálózat",
+    statOnline: "Online", statOffline: "Offline", statPing: "Szerver ping", statLocalTime: "Helyi idő"
+  },
+  fa: {
+    newTab: "زبانه جدید", tipHome: "خانه", tipBack: "عقب", tipForward: "جلو",
+    tipReload: "بارگیری مجدد", tipOpenNew: "باز کردن در زبانه جدید", tipFullscreen: "تمام‌صفحه", tipPanic: "اضطراری (Alt+X)",
+    tipClose: "بستن", phAddress: "جستجو کنید یا نشانی URL وارد کنید", phSearch: "در وب جستجو کنید یا نشانی URL وارد کنید", shortcuts: "میان‌برها",
+    settings: "تنظیمات", secLanguage: "زبان", secTheme: "پوسته", themeCustom: "رنگ دلخواه",
+    tipRemove: "حذف", secCloak: "استتار", secPanic: "اضطراری", secSearch: "جستجو",
+    cloakEnable: "فعال‌سازی استتار", cloakEnableDesc: "استفاده از عنوان و نماد دلخواه برای زبانه", cloakAuto: "استتار خودکار", cloakAutoDesc: "هنگام بارگیری، سایت را در زبانه about:blank باز می‌کند و این زبانه را به نشانی اضطراری شما هدایت می‌کند",
+    tabTitle: "عنوان زبانه", faviconUrl: "نشانی نمادک (favicon)", presets: "پیش‌تنظیم‌های سریع", openBlank: "باز کردن در زبانه about:blank",
+    panicUrl: "نشانی تغییر مسیر", panicHint: "Alt+X یا دکمه رعد شما را فوراً به اینجا می‌برد.", searchEngine: "موتور جستجو", suggestions: "پیشنهادهای جستجو",
+    suggestionsDesc: "نمایش پیشنهادهای موتور جستجو هنگام تایپ", clearHistory: "پاک کردن سایت‌ها و جستجوهای ذخیره‌شده", cleared: "پاک شد", allowPopups: "ابتدا پنجره‌های بازشو را برای این سایت مجاز کنید.",
+    battCharging: "در حال شارژ", battery: "باتری", battLow: "کم", toFull: "{t} تا شارژ کامل",
+    left: "{t} باقی مانده", unitH: "ساعت", unitM: "دقیقه", statNetwork: "شبکه",
+    statOnline: "آنلاین", statOffline: "آفلاین", statPing: "پینگ سرور", statLocalTime: "زمان محلی"
+  },
+  bn: {
+    newTab: "নতুন ট্যাব", tipHome: "হোম", tipBack: "পেছনে", tipForward: "সামনে",
+    tipReload: "রিলোড", tipOpenNew: "নতুন ট্যাবে খুলুন", tipFullscreen: "পূর্ণ পর্দা", tipPanic: "জরুরি (Alt+X)",
+    tipClose: "বন্ধ করুন", phAddress: "অনুসন্ধান করুন বা URL লিখুন", phSearch: "ওয়েবে অনুসন্ধান করুন বা URL লিখুন", shortcuts: "শর্টকাট",
+    settings: "সেটিংস", secLanguage: "ভাষা", secTheme: "থিম", themeCustom: "কাস্টম রঙ",
+    tipRemove: "সরান", secCloak: "ছদ্মবেশ", secPanic: "জরুরি", secSearch: "অনুসন্ধান",
+    cloakEnable: "ছদ্মবেশ চালু করুন", cloakEnableDesc: "নিজের ট্যাব শিরোনাম ও আইকন ব্যবহার করুন", cloakAuto: "স্বয়ংক্রিয় ছদ্মবেশ", cloakAutoDesc: "লোড হলে সাইটটি about:blank ট্যাবে খোলে এবং এই ট্যাবটিকে আপনার জরুরি URL-এ পাঠিয়ে দেয়",
+    tabTitle: "ট্যাবের শিরোনাম", faviconUrl: "ফেভিকন URL", presets: "দ্রুত প্রিসেট", openBlank: "about:blank ট্যাবে খুলুন",
+    panicUrl: "রিডাইরেক্ট URL", panicHint: "Alt+X বা বজ্র বোতাম আপনাকে সঙ্গে সঙ্গে এখানে নিয়ে আসে।", searchEngine: "সার্চ ইঞ্জিন", suggestions: "অনুসন্ধানের পরামর্শ",
+    suggestionsDesc: "টাইপ করার সময় সার্চ ইঞ্জিনের পরামর্শ দেখান", clearHistory: "মনে রাখা সাইট ও অনুসন্ধান মুছুন", cleared: "মুছে ফেলা হয়েছে", allowPopups: "আগে এই সাইটের জন্য পপআপ অনুমতি দিন।",
+    battCharging: "চার্জ হচ্ছে", battery: "ব্যাটারি", battLow: "কম", toFull: "পূর্ণ হতে {t}",
+    left: "{t} বাকি", unitH: "ঘ.", unitM: "মি.", statNetwork: "নেটওয়ার্ক",
+    statOnline: "অনলাইন", statOffline: "অফলাইন", statPing: "সার্ভার পিং", statLocalTime: "স্থানীয় সময়"
+  },
+  fil: {
+    newTab: "Bagong tab", tipHome: "Home", tipBack: "Bumalik", tipForward: "Susunod",
+    tipReload: "I-reload", tipOpenNew: "Buksan sa bagong tab", tipFullscreen: "Buong screen", tipPanic: "Panic (Alt+X)",
+    tipClose: "Isara", phAddress: "Maghanap o maglagay ng URL", phSearch: "Maghanap sa web o maglagay ng URL", shortcuts: "Mga shortcut",
+    settings: "Mga setting", secLanguage: "Wika", secTheme: "Tema", themeCustom: "Custom na kulay",
+    tipRemove: "Alisin", secCloak: "Cloak", secPanic: "Panic", secSearch: "Paghahanap",
+    cloakEnable: "I-enable ang cloak", cloakEnableDesc: "Gumamit ng custom na pamagat at icon ng tab", cloakAuto: "Auto-cloak", cloakAutoDesc: "Sa pag-load, bubuksan ang site sa isang about:blank na tab at ililipat ang tab na ito sa iyong panic URL",
+    tabTitle: "Pamagat ng tab", faviconUrl: "URL ng favicon", presets: "Mabilis na preset", openBlank: "Buksan sa about:blank na tab",
+    panicUrl: "URL ng redirect", panicHint: "Dadalhin ka agad dito ng Alt+X o ng lightning button.", searchEngine: "Search engine", suggestions: "Mga mungkahi sa paghahanap",
+    suggestionsDesc: "Magpakita ng mga mungkahi mula sa iyong search engine habang nagta-type", clearHistory: "I-clear ang mga naaalalang site at paghahanap", cleared: "Na-clear na", allowPopups: "Payagan muna ang mga popup para sa site na ito.",
+    battCharging: "Nagcha-charge", battery: "Baterya", battLow: "Mahina", toFull: "{t} bago mapuno",
+    left: "{t} ang natitira", unitH: "oras", unitM: "min", statNetwork: "Network",
+    statOnline: "Online", statOffline: "Offline", statPing: "Ping ng server", statLocalTime: "Lokal na oras"
   }
 };
