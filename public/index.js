@@ -1121,18 +1121,36 @@ function initBackup() {
 }
 
 // ── FIRST-RUN WELCOME ─────────────────────────────────────────────────
-var wel = { timer: 0 };
+var wel = { timer: 0, swap: 0, code: '' };
 function needsWelcome() {
   try { return localStorage.getItem('pysium_welcomed') !== '1'; } catch (e) { return false; }
 }
+// title and Continue button always show the same language
 function setCycleText(code) {
-  var cyc = $('wel-cycle'), meta = LANGS.filter(function(l) { return l.code === code; })[0] || {};
-  cyc.textContent = (I18N[code] || I18N.en).pickLanguage;
-  cyc.setAttribute('lang', code);
-  cyc.setAttribute('dir', meta.rtl ? 'rtl' : 'ltr');
+  var cyc = $('wel-cycle'), btn = $('wel-continue');
+  var meta = LANGS.filter(function(l) { return l.code === code; })[0] || {}, tr = I18N[code] || I18N.en;
+  cyc.textContent = tr.pickLanguage;
+  btn.textContent = tr.continueBtn;
+  [cyc, btn].forEach(function(el) {
+    el.setAttribute('lang', code);
+    el.setAttribute('dir', meta.rtl ? 'rtl' : 'ltr');
+  });
+}
+// fade the title + button up and out, swap the text, fade the new text up in
+function swapCycle(code, done) {
+  var els = [$('wel-cycle'), $('wel-continue')];
+  els.forEach(function(el) { el.classList.add('out'); });
+  clearTimeout(wel.swap);
+  wel.swap = setTimeout(function() {
+    setCycleText(code);
+    els.forEach(function(el) { el.classList.remove('out'); el.classList.add('in'); });
+    void els[0].offsetWidth;
+    els.forEach(function(el) { el.classList.remove('in'); });
+    if (done) done();
+  }, 450);
 }
 function startWelcome() {
-  var box = $('welcome'), cyc = $('wel-cycle'), sel = $('wel-select');
+  var box = $('welcome'), sel = $('wel-select');
   var order = LANGS.map(function(l) { return l.code; });      // English first, then the rest, then round again
   var idx = 0;
 
@@ -1154,24 +1172,25 @@ function startWelcome() {
 
   function next() {
     idx = (idx + 1) % order.length;
-    cyc.classList.add('out');                                  // fades up and out...
-    wel.timer = setTimeout(function() {
-      setCycleText(order[idx]);                                // ...then the next language fades up in
-      cyc.classList.remove('out'); cyc.classList.add('in');
-      void cyc.offsetWidth;
-      cyc.classList.remove('in');
-      wel.timer = setTimeout(next, 450 + 2000);
-    }, 450);
+    swapCycle(order[idx], function() { wel.timer = setTimeout(next, 450 + 2000); });
   }
   wel.timer = setTimeout(next, 2000);                          // English stays for 2 seconds first
 
-  sel.addEventListener('change', function() { chooseWelcomeLanguage(sel.value); });
+  sel.addEventListener('change', function() { pickWelcomeLanguage(sel.value); });
+  $('wel-continue').addEventListener('click', lockWelcomeLanguage);
   $('wel-go').addEventListener('click', finishWelcome);
 }
-function chooseWelcomeLanguage(code) {
+// choosing in the dropdown stops the cycling and shows that language; Continue then locks it in
+function pickWelcomeLanguage(code) {
   if (!code) return;
   clearTimeout(wel.timer);
-  applyLang(code, true);                                       // also saves it
+  wel.code = code;
+  applyLang(code, false);                                      // preview only, nothing is saved yet
+  swapCycle(code, function() { $('wel-continue').disabled = false; });
+}
+function lockWelcomeLanguage() {
+  if (!wel.code) return;
+  applyLang(wel.code, true);                                   // saved from here on
   var s1 = $('wel-step1'), s2 = $('wel-step2');
   s1.classList.add('leaving');
   setTimeout(function() {
@@ -1493,6 +1512,7 @@ function applyLang(code, persist) {
     el.title = txt; el.setAttribute('aria-label', txt);
   });
   $('lang-select').setAttribute('aria-label', t('secLanguage'));
+  $('lang-select').value = code;
 
   renderTabs();
   refreshStats();

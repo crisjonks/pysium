@@ -54,7 +54,7 @@ var I18N = {
     langHint: "You can change the language anytime in Settings", themeMatch: "Match background", addShortcut: "Add shortcut",
     scName: "Name", save: "Save", immersive: "Hide toolbars",
     tipZoomReset: "Reset zoom", secBackup: "Backup", exportSettings: "Export settings",
-    importSettings: "Import settings", importError: "Couldn't read that file"
+    importSettings: "Import settings", importError: "Couldn't read that file", continueBtn: "Continue"
   },
   es: {
     newTab: "Nueva pestaña", tipHome: "Inicio", tipBack: "Atrás",
@@ -78,7 +78,7 @@ var I18N = {
     langHint: "Puedes cambiar el idioma cuando quieras en Ajustes", themeMatch: "Igualar fondo", addShortcut: "Añadir acceso directo",
     scName: "Nombre", save: "Guardar", immersive: "Ocultar barras",
     tipZoomReset: "Restablecer zoom", secBackup: "Copia de seguridad", exportSettings: "Exportar ajustes",
-    importSettings: "Importar ajustes", importError: "No se pudo leer ese archivo"
+    importSettings: "Importar ajustes", importError: "No se pudo leer ese archivo", continueBtn: "Continuar"
   },
   fr: {
     newTab: "Nouvel onglet", tipHome: "Accueil", tipBack: "Précédent",
@@ -102,7 +102,7 @@ var I18N = {
     langHint: "Vous pouvez changer de langue à tout moment dans les paramètres", themeMatch: "Assortir à l'arrière-plan", addShortcut: "Ajouter un raccourci",
     scName: "Nom", save: "Enregistrer", immersive: "Masquer les barres",
     tipZoomReset: "Réinitialiser le zoom", secBackup: "Sauvegarde", exportSettings: "Exporter les paramètres",
-    importSettings: "Importer les paramètres", importError: "Impossible de lire ce fichier"
+    importSettings: "Importer les paramètres", importError: "Impossible de lire ce fichier", continueBtn: "Continuer"
   },
   de: {
     newTab: "Neuer Tab", tipHome: "Startseite", tipBack: "Zurück",
@@ -126,7 +126,7 @@ var I18N = {
     langHint: "Du kannst die Sprache jederzeit in den Einstellungen ändern", themeMatch: "An Hintergrund anpassen", addShortcut: "Verknüpfung hinzufügen",
     scName: "Name", save: "Speichern", immersive: "Leisten ausblenden",
     tipZoomReset: "Zoom zurücksetzen", secBackup: "Sicherung", exportSettings: "Einstellungen exportieren",
-    importSettings: "Einstellungen importieren", importError: "Datei konnte nicht gelesen werden"
+    importSettings: "Einstellungen importieren", importError: "Datei konnte nicht gelesen werden", continueBtn: "Weiter"
   },
   pt: {
     newTab: "Nova guia", tipHome: "Início", tipBack: "Voltar",
@@ -150,7 +150,7 @@ var I18N = {
     langHint: "Você pode mudar o idioma a qualquer momento nas Configurações", themeMatch: "Combinar com o fundo", addShortcut: "Adicionar atalho",
     scName: "Nome", save: "Salvar", immersive: "Ocultar barras",
     tipZoomReset: "Redefinir zoom", secBackup: "Backup", exportSettings: "Exportar configurações",
-    importSettings: "Importar configurações", importError: "Não foi possível ler esse arquivo"
+    importSettings: "Importar configurações", importError: "Não foi possível ler esse arquivo", continueBtn: "Continuar"
   },
   it: {
     newTab: "Nuova scheda", tipHome: "Home", tipBack: "Indietro",
@@ -174,7 +174,7 @@ var I18N = {
     langHint: "Puoi cambiare lingua in qualsiasi momento dalle Impostazioni", themeMatch: "Abbina allo sfondo", addShortcut: "Aggiungi scorciatoia",
     scName: "Nome", save: "Salva", immersive: "Nascondi barre",
     tipZoomReset: "Reimposta zoom", secBackup: "Backup", exportSettings: "Esporta impostazioni",
-    importSettings: "Importa impostazioni", importError: "Impossibile leggere il file"
+    importSettings: "Importa impostazioni", importError: "Impossibile leggere il file", continueBtn: "Continua"
   },
   nl: {
     newTab: "Nieuw tabblad", tipHome: "Startpagina", tipBack: "Terug",
@@ -198,7 +198,7 @@ var I18N = {
     langHint: "Je kunt de taal altijd wijzigen in Instellingen", themeMatch: "Passend bij achtergrond", addShortcut: "Snelkoppeling toevoegen",
     scName: "Naam", save: "Opslaan", immersive: "Balken verbergen",
     tipZoomReset: "Zoom herstellen", secBackup: "Back-up", exportSettings: "Instellingen exporteren",
-    importSettings: "Instellingen importeren", importError: "Kan dat bestand niet lezen"
+    importSettings: "Instellingen importeren", importError: "Kan dat bestand niet lezen", continueBtn: "Doorgaan"
   },
   ru: {
     newTab: "Новая вкладка", tipHome: "Главная", tipBack: "Назад",
@@ -222,7 +222,7 @@ var I18N = {
     langHint: "Язык можно в любой момент изменить в настройках", themeMatch: "Под цвет фона", addShortcut: "Добавить ярлык",
     scName: "Название", save: "Сохранить", immersive: "Скрыть панели",
     tipZoomReset: "Сбросить масштаб", secBackup: "Резервная копия", exportSettings: "Экспорт настроек",
-    importSettings: "Импорт настроек", importError: "Не удалось прочитать файл"
+    importSettings: "Импорт настроек", importError: "Не удалось прочитать файл", continueBtn: "Продолжить"
   },
   zh: {
     newTab: "新标签页", tipHome: "主页", tipBack: "后退",
@@ -246,7 +246,7 @@ var I18N = {
     langHint: "你可以随时在设置中更改语言", themeMatch: "匹配背景", addShortcut: "添加快捷方式",
     scName: "名称", save: "保存", immersive: "隐藏工具栏",
     tipZoomReset: "重置缩放", secBackup: "备份", exportSettings: "导出设置",
-    importSettings: "导入设置", importError: "无法读取该文件"
+    importSettings: "导入设置", importError: "无法读取该文件", continueBtn: "继续"
   },
   ja: {
     newTab: "新しいタブ", tipHome: "ホーム", tipBack: "戻る",
@@ -270,7 +270,7 @@ var I18N = {
     langHint: "言語はいつでも設定から変更できます", themeMatch: "背景に合わせる", addShortcut: "ショートカットを追加",
     scName: "名前", save: "保存", immersive: "ツールバーを隠す",
     tipZoomReset: "ズームをリセット", secBackup: "バックアップ", exportSettings: "設定をエクスポート",
-    importSettings: "設定をインポート", importError: "ファイルを読み込めませんでした"
+    importSettings: "設定をインポート", importError: "ファイルを読み込めませんでした", continueBtn: "続ける"
   },
   ko: {
     newTab: "새 탭", tipHome: "홈", tipBack: "뒤로",
@@ -294,7 +294,7 @@ var I18N = {
     langHint: "언어는 언제든지 설정에서 변경할 수 있습니다", themeMatch: "배경에 맞추기", addShortcut: "바로가기 추가",
     scName: "이름", save: "저장", immersive: "도구 모음 숨기기",
     tipZoomReset: "확대/축소 초기화", secBackup: "백업", exportSettings: "설정 내보내기",
-    importSettings: "설정 가져오기", importError: "파일을 읽을 수 없습니다"
+    importSettings: "설정 가져오기", importError: "파일을 읽을 수 없습니다", continueBtn: "계속"
   },
   ar: {
     newTab: "علامة تبويب جديدة", tipHome: "الرئيسية", tipBack: "رجوع",
@@ -318,7 +318,7 @@ var I18N = {
     langHint: "يمكنك تغيير اللغة في أي وقت من الإعدادات", themeMatch: "مطابقة الخلفية", addShortcut: "إضافة اختصار",
     scName: "الاسم", save: "حفظ", immersive: "إخفاء الأشرطة",
     tipZoomReset: "إعادة ضبط التكبير", secBackup: "النسخ الاحتياطي", exportSettings: "تصدير الإعدادات",
-    importSettings: "استيراد الإعدادات", importError: "تعذّرت قراءة هذا الملف"
+    importSettings: "استيراد الإعدادات", importError: "تعذّرت قراءة هذا الملف", continueBtn: "متابعة"
   },
   hi: {
     newTab: "नया टैब", tipHome: "होम", tipBack: "पीछे",
@@ -342,7 +342,7 @@ var I18N = {
     langHint: "आप कभी भी सेटिंग में जाकर भाषा बदल सकते हैं", themeMatch: "बैकग्राउंड से मिलाएँ", addShortcut: "शॉर्टकट जोड़ें",
     scName: "नाम", save: "सहेजें", immersive: "टूलबार छिपाएँ",
     tipZoomReset: "ज़ूम रीसेट करें", secBackup: "बैकअप", exportSettings: "सेटिंग निर्यात करें",
-    importSettings: "सेटिंग आयात करें", importError: "वह फ़ाइल पढ़ी नहीं जा सकी"
+    importSettings: "सेटिंग आयात करें", importError: "वह फ़ाइल पढ़ी नहीं जा सकी", continueBtn: "जारी रखें"
   },
   tr: {
     newTab: "Yeni sekme", tipHome: "Ana sayfa", tipBack: "Geri",
@@ -366,7 +366,7 @@ var I18N = {
     langHint: "Dili istediğin zaman Ayarlar'dan değiştirebilirsin", themeMatch: "Arka planla eşleştir", addShortcut: "Kısayol ekle",
     scName: "Ad", save: "Kaydet", immersive: "Araç çubuklarını gizle",
     tipZoomReset: "Yakınlaştırmayı sıfırla", secBackup: "Yedekleme", exportSettings: "Ayarları dışa aktar",
-    importSettings: "Ayarları içe aktar", importError: "Dosya okunamadı"
+    importSettings: "Ayarları içe aktar", importError: "Dosya okunamadı", continueBtn: "Devam"
   },
   pl: {
     newTab: "Nowa karta", tipHome: "Strona główna", tipBack: "Wstecz",
@@ -390,7 +390,7 @@ var I18N = {
     langHint: "Język możesz zmienić w dowolnym momencie w Ustawieniach", themeMatch: "Dopasuj do tła", addShortcut: "Dodaj skrót",
     scName: "Nazwa", save: "Zapisz", immersive: "Ukryj paski",
     tipZoomReset: "Resetuj powiększenie", secBackup: "Kopia zapasowa", exportSettings: "Eksportuj ustawienia",
-    importSettings: "Importuj ustawienia", importError: "Nie można odczytać tego pliku"
+    importSettings: "Importuj ustawienia", importError: "Nie można odczytać tego pliku", continueBtn: "Dalej"
   },
   uk: {
     newTab: "Нова вкладка", tipHome: "Головна", tipBack: "Назад",
@@ -414,7 +414,7 @@ var I18N = {
     langHint: "Мову можна змінити будь-коли в налаштуваннях", themeMatch: "Підібрати до тла", addShortcut: "Додати ярлик",
     scName: "Назва", save: "Зберегти", immersive: "Сховати панелі",
     tipZoomReset: "Скинути масштаб", secBackup: "Резервна копія", exportSettings: "Експорт налаштувань",
-    importSettings: "Імпорт налаштувань", importError: "Не вдалося прочитати файл"
+    importSettings: "Імпорт налаштувань", importError: "Не вдалося прочитати файл", continueBtn: "Продовжити"
   },
   vi: {
     newTab: "Thẻ mới", tipHome: "Trang chủ", tipBack: "Quay lại",
@@ -438,7 +438,7 @@ var I18N = {
     langHint: "Bạn có thể đổi ngôn ngữ bất cứ lúc nào trong Cài đặt", themeMatch: "Khớp với hình nền", addShortcut: "Thêm lối tắt",
     scName: "Tên", save: "Lưu", immersive: "Ẩn thanh công cụ",
     tipZoomReset: "Đặt lại thu phóng", secBackup: "Sao lưu", exportSettings: "Xuất cài đặt",
-    importSettings: "Nhập cài đặt", importError: "Không thể đọc tệp đó"
+    importSettings: "Nhập cài đặt", importError: "Không thể đọc tệp đó", continueBtn: "Tiếp tục"
   },
   id: {
     newTab: "Tab baru", tipHome: "Beranda", tipBack: "Kembali",
@@ -462,7 +462,7 @@ var I18N = {
     langHint: "Anda dapat mengubah bahasa kapan saja di Pengaturan", themeMatch: "Sesuaikan dengan latar", addShortcut: "Tambah pintasan",
     scName: "Nama", save: "Simpan", immersive: "Sembunyikan bilah",
     tipZoomReset: "Setel ulang zoom", secBackup: "Cadangan", exportSettings: "Ekspor pengaturan",
-    importSettings: "Impor pengaturan", importError: "Tidak dapat membaca file itu"
+    importSettings: "Impor pengaturan", importError: "Tidak dapat membaca file itu", continueBtn: "Lanjutkan"
   },
   th: {
     newTab: "แท็บใหม่", tipHome: "หน้าแรก", tipBack: "ย้อนกลับ",
@@ -486,7 +486,7 @@ var I18N = {
     langHint: "คุณเปลี่ยนภาษาได้ทุกเมื่อในการตั้งค่า", themeMatch: "ให้เข้ากับพื้นหลัง", addShortcut: "เพิ่มทางลัด",
     scName: "ชื่อ", save: "บันทึก", immersive: "ซ่อนแถบเครื่องมือ",
     tipZoomReset: "รีเซ็ตการซูม", secBackup: "การสำรองข้อมูล", exportSettings: "ส่งออกการตั้งค่า",
-    importSettings: "นำเข้าการตั้งค่า", importError: "ไม่สามารถอ่านไฟล์นั้นได้"
+    importSettings: "นำเข้าการตั้งค่า", importError: "ไม่สามารถอ่านไฟล์นั้นได้", continueBtn: "ดำเนินการต่อ"
   },
   sv: {
     newTab: "Ny flik", tipHome: "Startsida", tipBack: "Tillbaka",
@@ -510,7 +510,7 @@ var I18N = {
     langHint: "Du kan ändra språk när som helst i Inställningar", themeMatch: "Matcha bakgrunden", addShortcut: "Lägg till genväg",
     scName: "Namn", save: "Spara", immersive: "Dölj verktygsfält",
     tipZoomReset: "Återställ zoom", secBackup: "Säkerhetskopia", exportSettings: "Exportera inställningar",
-    importSettings: "Importera inställningar", importError: "Det gick inte att läsa filen"
+    importSettings: "Importera inställningar", importError: "Det gick inte att läsa filen", continueBtn: "Fortsätt"
   },
   el: {
     newTab: "Νέα καρτέλα", tipHome: "Αρχική", tipBack: "Πίσω",
@@ -534,7 +534,7 @@ var I18N = {
     langHint: "Μπορείτε να αλλάξετε τη γλώσσα οποιαδήποτε στιγμή από τις Ρυθμίσεις", themeMatch: "Προσαρμογή στο φόντο", addShortcut: "Προσθήκη συντόμευσης",
     scName: "Όνομα", save: "Αποθήκευση", immersive: "Απόκρυψη γραμμών εργαλείων",
     tipZoomReset: "Επαναφορά ζουμ", secBackup: "Αντίγραφο ασφαλείας", exportSettings: "Εξαγωγή ρυθμίσεων",
-    importSettings: "Εισαγωγή ρυθμίσεων", importError: "Δεν ήταν δυνατή η ανάγνωση του αρχείου"
+    importSettings: "Εισαγωγή ρυθμίσεων", importError: "Δεν ήταν δυνατή η ανάγνωση του αρχείου", continueBtn: "Συνέχεια"
   },
   he: {
     newTab: "כרטיסייה חדשה", tipHome: "דף הבית", tipBack: "אחורה",
@@ -558,7 +558,7 @@ var I18N = {
     langHint: "אפשר לשנות את השפה בכל עת בהגדרות", themeMatch: "התאמה לרקע", addShortcut: "הוספת קיצור דרך",
     scName: "שם", save: "שמירה", immersive: "הסתרת סרגלים",
     tipZoomReset: "איפוס זום", secBackup: "גיבוי", exportSettings: "ייצוא הגדרות",
-    importSettings: "ייבוא הגדרות", importError: "לא ניתן לקרוא את הקובץ"
+    importSettings: "ייבוא הגדרות", importError: "לא ניתן לקרוא את הקובץ", continueBtn: "המשך"
   },
   cs: {
     newTab: "Nová karta", tipHome: "Domů", tipBack: "Zpět",
@@ -582,7 +582,7 @@ var I18N = {
     langHint: "Jazyk můžete kdykoli změnit v Nastavení", themeMatch: "Přizpůsobit pozadí", addShortcut: "Přidat zástupce",
     scName: "Název", save: "Uložit", immersive: "Skrýt lišty",
     tipZoomReset: "Obnovit zvětšení", secBackup: "Záloha", exportSettings: "Exportovat nastavení",
-    importSettings: "Importovat nastavení", importError: "Soubor nelze přečíst"
+    importSettings: "Importovat nastavení", importError: "Soubor nelze přečíst", continueBtn: "Pokračovat"
   },
   ro: {
     newTab: "Filă nouă", tipHome: "Acasă", tipBack: "Înapoi",
@@ -606,7 +606,7 @@ var I18N = {
     langHint: "Poți schimba limba oricând din Setări", themeMatch: "Potrivește cu fundalul", addShortcut: "Adaugă comandă rapidă",
     scName: "Nume", save: "Salvează", immersive: "Ascunde barele",
     tipZoomReset: "Resetează zoom-ul", secBackup: "Copie de rezervă", exportSettings: "Exportă setările",
-    importSettings: "Importă setările", importError: "Fișierul nu a putut fi citit"
+    importSettings: "Importă setările", importError: "Fișierul nu a putut fi citit", continueBtn: "Continuă"
   },
   hu: {
     newTab: "Új lap", tipHome: "Kezdőlap", tipBack: "Vissza",
@@ -630,7 +630,7 @@ var I18N = {
     langHint: "A nyelvet bármikor megváltoztathatod a Beállításokban", themeMatch: "Illesztés a háttérhez", addShortcut: "Gyorsparancs hozzáadása",
     scName: "Név", save: "Mentés", immersive: "Eszköztárak elrejtése",
     tipZoomReset: "Nagyítás visszaállítása", secBackup: "Biztonsági mentés", exportSettings: "Beállítások exportálása",
-    importSettings: "Beállítások importálása", importError: "A fájl nem olvasható"
+    importSettings: "Beállítások importálása", importError: "A fájl nem olvasható", continueBtn: "Tovább"
   },
   fa: {
     newTab: "زبانه جدید", tipHome: "خانه", tipBack: "عقب",
@@ -654,7 +654,7 @@ var I18N = {
     langHint: "هر زمان می‌توانید زبان را در تنظیمات تغییر دهید", themeMatch: "هماهنگ با پس‌زمینه", addShortcut: "افزودن میان‌بر",
     scName: "نام", save: "ذخیره", immersive: "پنهان کردن نوارها",
     tipZoomReset: "بازنشانی بزرگ‌نمایی", secBackup: "پشتیبان‌گیری", exportSettings: "برون‌ریزی تنظیمات",
-    importSettings: "درون‌ریزی تنظیمات", importError: "خواندن آن فایل ممکن نشد"
+    importSettings: "درون‌ریزی تنظیمات", importError: "خواندن آن فایل ممکن نشد", continueBtn: "ادامه"
   },
   bn: {
     newTab: "নতুন ট্যাব", tipHome: "হোম", tipBack: "পেছনে",
@@ -678,7 +678,7 @@ var I18N = {
     langHint: "আপনি যেকোনো সময় সেটিংসে ভাষা বদলাতে পারবেন", themeMatch: "ব্যাকগ্রাউন্ডের সাথে মেলান", addShortcut: "শর্টকাট যোগ করুন",
     scName: "নাম", save: "সংরক্ষণ", immersive: "টুলবার লুকান",
     tipZoomReset: "জুম রিসেট করুন", secBackup: "ব্যাকআপ", exportSettings: "সেটিংস এক্সপোর্ট করুন",
-    importSettings: "সেটিংস ইমপোর্ট করুন", importError: "ফাইলটি পড়া যায়নি"
+    importSettings: "সেটিংস ইমপোর্ট করুন", importError: "ফাইলটি পড়া যায়নি", continueBtn: "চালিয়ে যান"
   },
   fil: {
     newTab: "Bagong tab", tipHome: "Home", tipBack: "Bumalik",
@@ -702,6 +702,6 @@ var I18N = {
     langHint: "Maaari mong palitan ang wika anumang oras sa Mga Setting", themeMatch: "Itugma sa background", addShortcut: "Magdagdag ng shortcut",
     scName: "Pangalan", save: "I-save", immersive: "Itago ang mga toolbar",
     tipZoomReset: "I-reset ang zoom", secBackup: "Backup", exportSettings: "I-export ang mga setting",
-    importSettings: "I-import ang mga setting", importError: "Hindi mabasa ang file na iyon"
+    importSettings: "I-import ang mga setting", importError: "Hindi mabasa ang file na iyon", continueBtn: "Magpatuloy"
   }
 };
