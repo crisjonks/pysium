@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pysium</title>
+  <link rel="icon" id="cloak-favicon" href="/favicon.ico" />
+  <script src="theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div id="splash-inner">
+    <img id="splash-logo" src="/pysium.png" alt="" onerror="this.style.display='none'" />
+    <div id="splash-name" aria-label="pysium">pysium</div>
+  </div>
+</div>
+
+<!-- TAB BAR -->
+<div id="tab-bar">
+  <div id="tab-list"></div>
+  <button id="new-tab-btn" data-i18n-title="newTab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+</div>
+
+<!-- brings the toolbars back after "hide toolbars" -->
+<button id="imm-handle" data-i18n-title="immersive" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+</button>
+
+<!-- LOADING BAR -->
+<div id="loading-bar"></div>
+
+<!-- MAIN SHELL -->
+<div id="main-shell">
+  <div id="top-bar">
+    <button class="top-btn" id="back-btn" data-i18n-title="tipBack" disabled>
+      <svg viewBox="0 -960 960 960" fill="currentColor"><path d="m274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z"/></svg>
+    </button>
+    <button class="top-btn" id="forward-btn" data-i18n-title="tipForward" disabled>
+      <svg viewBox="0 -960 960 960" fill="currentColor"><path d="M686-450H160v-60h526L438-758l42-42 320 320-320 320-42-42 248-248Z"/></svg>
+    </button>
+    <button class="top-btn" id="reload-btn" data-i18n-title="tipReload">
+      <svg viewBox="0 -960 960 960" fill="currentColor"><path d="M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-129h60v254H546v-60h168q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q83 0 152-47.5T728-393h62q-29 105-115 169t-195 64Z"/></svg>
+    </button>
+    <button class="top-btn" id="home-btn" data-i18n-title="tipHome">
+      <svg viewBox="0 -960 960 960" fill="currentColor"><path d="M220-180h150v-250h220v250h150v-390L480-765 220-570v390Zm-60 60v-480l320-240 320 240v480H530v-250H430v250H160Zm320-353Z"/></svg>
+    </button>
+    <div id="address-bar-wrap">
+      <span id="lock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span>
+      <input id="address-bar" type="text" dir="auto" data-i18n-ph="phAddress" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    </div>
+    <button class="top-btn zoom-btn" id="zoom-btn" data-i18n-title="tipZoomReset" hidden></button>
+    <!-- opens the current page, proxied, in an about:blank tab -->
+    <button class="top-btn" id="newtab-btn" data-i18n-title="tipOpenNew">
+      <svg viewBox="0 -960 960 960" fill="currentColor"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h279v60H180v600h600v-279h60v279q0 24-18 42t-42 18H180Zm202-219-42-43 398-398H519v-60h321v321h-60v-218L382-339Z"/></svg>
+    </button>
+    <button class="top-btn" id="immersive-btn" data-i18n-title="immersive">
+      <svg viewBox="0 -960 960 960" fill="currentColor"><path d="M820-610v-130H690v-60h130q24 0 42 18t18 42v130h-60Zm-740 0v-130q0-24 18-42t42-18h130v60H140v130H80Zm610 450v-60h130v-130h60v130q0 24-18 42t-42 18H690Zm-550 0q-24 0-42-18t-18-42v-130h60v130h130v60H140Zm60-120v-400h560v400H200Zm60-60h440v-280H260v280Zm0 0v-280 280Z"/></svg>
+    </button>
+    <button class="top-btn" id="fullscreen-btn" data-i18n-title="tipFullscreen">
+      <svg viewBox="0 -960 960 960" fill="currentColor"><path d="M120-120v-193h60v133h133v60H120Zm527 0v-60h133v-133h60v193H647ZM120-647v-193h193v60H180v133h-60Zm660 0v-133H647v-60h193v193h-60Z"/></svg>
+    </button>
+    <button class="top-btn" id="panic-btn" data-i18n-title="tipPanic">
+      <svg viewBox="0 -960 960 960" fill="currentColor"><path d="m393-165 279-335H492l36-286-253 366h154l-36 255Zm-73 85 40-280H160l360-520h80l-40 320h240L400-80h-80Zm154-396Z"/></svg>
+    </button>
+    <button class="top-btn" id="settings-btn" data-i18n-title="settings" aria-haspopup="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <div id="body-row">
+    <div id="stage">
+
+      <!-- HOME / NEW TAB -->
+      <div id="home-page">
+        <img id="home-bg" alt="" />
+        <div id="home-scrim"></div>
+        <div id="home-scroll">
+        <div id="home-inner">
+          <div id="wordmark" aria-label="pysium">pysium</div>
+
+          <div id="search-wrap">
+            <button class="search-go" id="search-go" type="button" data-i18n-title="secSearch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            </button>
+            <input id="sj-address" type="text" dir="auto" data-i18n-ph="phSearch" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          </div>
+
+          <div id="home-actions">
+            <button class="pill-btn" id="shortcuts-btn">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+              <span data-i18n="shortcuts"></span>
+            </button>
+            <button class="pill-btn" id="palette-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+              <span data-i18n="quickJump"></span>
+              <kbd id="kbd-hint">Ctrl K</kbd>
+            </button>
+          </div>
+
+          <!-- device stats; tiles for APIs the browser doesn't have stay hidden -->
+          <div id="stats">
+            <div class="stat" id="st-battery" hidden>
+              <svg class="stat-ico" viewBox="0 0 40 18" fill="none" width="34" height="16">
+                <rect x="0.75" y="0.75" width="35.5" height="16.5" rx="3.25" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.5"/>
+                <rect id="batt-fill" x="2.5" y="2.5" width="31" height="13" rx="1.5" fill="#6aa3ff"/>
+                <path d="M38 7v4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.55"/>
+              </svg>
+              <div class="stat-text"><span class="stat-val" id="batt-pct">--%</span><span class="stat-sub" id="batt-status"></span></div>
+            </div>
+            <div class="stat" id="st-time" hidden><div class="stat-text"><span class="stat-val"></span><span class="stat-sub"></span></div></div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div id="frame-container"></div>
+    </div>
+
+    <!-- SHORTCUTS (left) -->
+    <aside class="side-panel left" id="shortcuts-panel" aria-hidden="true">
+      <div class="panel-head">
+        <span data-i18n="shortcuts"></span>
+        <button class="icon-btn" id="shortcuts-close" data-i18n-title="tipClose">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="panel-body">
+        <div id="shortcut-grid"></div>
+        <div id="sc-form" hidden>
+          <input id="sc-name" type="text" dir="auto" maxlength="30" data-i18n-ph="scName" autocomplete="off" />
+          <input id="sc-url" type="text" dir="ltr" placeholder="https://example.com" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <button class="btn" id="sc-save" type="button"><span data-i18n="save"></span></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- SETTINGS (popup, top right) -->
+    <div class="popup" id="settings-popup" aria-hidden="true">
+      <div class="panel-head">
+        <span data-i18n="settings"></span>
+        <button class="icon-btn" id="settings-close" data-i18n-title="tipClose">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="panel-body">
+
+        <section class="set-section">
+          <h3 data-i18n="secLanguage"></h3>
+          <div class="field-group">
+            <select id="lang-select" aria-label="Language"></select>
+          </div>
+        </section>
+
+        <section class="set-section">
+          <h3 data-i18n="secTheme"></h3>
+          <div id="theme-grid"></div>
+        </section>
+
+        <section class="set-section">
+          <h3 data-i18n="secBackground"></h3>
+          <div id="bg-grid"></div>
+          <button class="btn" id="bg-upload-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+            <span data-i18n="bgUpload"></span>
+          </button>
+          <input type="file" id="bg-file" accept="image/*" hidden />
+        </section>
+
+        <section class="set-section">
+          <h3 data-i18n="secCloak"></h3>
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="setting-name" data-i18n="cloakEnable"></span>
+              <span class="setting-desc" data-i18n="cloakEnableDesc"></span>
+            </div>
+            <label class="switch"><input type="checkbox" id="cloak-toggle" checked /><span class="slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="setting-name" data-i18n="cloakAuto"></span>
+              <span class="setting-desc" data-i18n="cloakAutoDesc"></span>
+            </div>
+            <label class="switch"><input type="checkbox" id="cloak-auto-toggle" /><span class="slider"></span></label>
+          </div>
+          <div class="field-group">
+            <label for="cloak-title" data-i18n="tabTitle"></label>
+            <input type="text" id="cloak-title" dir="auto" placeholder="Google Drive" />
+          </div>
+          <div class="field-group">
+            <label for="cloak-favicon-url" data-i18n="faviconUrl"></label>
+            <input type="text" id="cloak-favicon-url" dir="ltr" placeholder="https://drive.google.com/favicon.ico" />
+          </div>
+          <div class="field-group">
+            <label data-i18n="presets"></label>
+            <div class="preset-row" id="preset-row"></div>
+          </div>
+          <button class="btn" id="ab-cloak-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6m-6 4h4"/></svg>
+            <span data-i18n="openBlank"></span>
+          </button>
+        </section>
+
+        <section class="set-section">
+          <h3 data-i18n="secPanic"></h3>
+          <div class="field-group">
+            <label for="panic-url-input" data-i18n="panicUrl"></label>
+            <input type="text" id="panic-url-input" dir="ltr" placeholder="https://classroom.google.com" />
+            <span class="field-hint" data-i18n="panicHint"></span>
+          </div>
+        </section>
+
+        <section class="set-section">
+          <h3 data-i18n="secSearch"></h3>
+          <div class="field-group">
+            <label for="engine-select" data-i18n="searchEngine"></label>
+            <select id="engine-select">
+              <option value="https://www.google.com/search?q=%s">Google</option>
+              <option value="https://duckduckgo.com/?q=%s">DuckDuckGo</option>
+              <option value="https://search.brave.com/search?q=%s">Brave</option>
+              <option value="https://www.bing.com/search?q=%s">Bing</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <span class="setting-name" data-i18n="suggestions"></span>
+              <span class="setting-desc" data-i18n="suggestionsDesc"></span>
+            </div>
+            <label class="switch"><input type="checkbox" id="suggest-toggle" checked /><span class="slider"></span></label>
+          </div>
+          <button class="btn" id="clear-history-btn"><span data-i18n="clearHistory"></span></button>
+        </section>
+
+        <section class="set-section">
+          <h3 data-i18n="secBackup"></h3>
+          <button class="btn" id="export-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><polyline points="7 11 12 16 17 11"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+            <span data-i18n="exportSettings"></span>
+          </button>
+          <button class="btn" id="import-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+            <span data-i18n="importSettings"></span>
+          </button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden />
+        </section>
+
+      </div>
+    </div>
+    <div id="popup-backdrop"></div>
+  </div>
+</div>
+
+<!-- first visit: pick a language, then a welcome -->
+<div id="welcome" aria-hidden="true">
+  <div id="welcome-card" role="dialog" aria-modal="true">
+    <div class="wel-step" id="wel-step1">
+      <h2 id="wel-cycle"></h2>
+      <select id="wel-select"></select>
+      <button id="wel-continue" type="button" disabled><span id="wel-continue-label"></span></button>
+    </div>
+    <div class="wel-step wel-hidden" id="wel-step2">
+      <div id="wel-small" data-i18n="welcomeTo"></div>
+      <div id="wel-big">pysium</div>
+      <button id="wel-go" type="button" data-i18n="letsGo"></button>
+      <div id="wel-hint" data-i18n="langHint"></div>
+    </div>
+  </div>
+</div>
+
+<!-- quick jump (Ctrl+K) -->
+<div id="palette" aria-hidden="true">
+  <div id="palette-backdrop"></div>
+  <div id="palette-card" role="dialog">
+    <div id="palette-input-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input id="palette-input" type="text" dir="auto" data-i18n-ph="palettePh" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <kbd>Esc</kbd>
+    </div>
+    <div id="palette-list" role="listbox"></div>
+  </div>
+</div>
+
+<!-- autofill dropdown, shared by the address bar and the home search -->
+<div id="suggest-box" role="listbox"></div>
+
+<script src="/baremux/index.js"></script>
+<script src="/scram/scramjet.all.js"></script>
+<script src="i18n.js"></script>
+<script src="index.js"></script>
+</body>
+</html>
