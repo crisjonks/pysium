@@ -29,6 +29,11 @@
   </button>
 </div>
 
+<!-- brings the toolbars back after "hide toolbars" -->
+<button id="imm-handle" data-i18n-title="immersive" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+</button>
+
 <!-- LOADING BAR -->
 <div id="loading-bar"></div>
 
@@ -51,9 +56,13 @@
       <span id="lock-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span>
       <input id="address-bar" type="text" dir="auto" data-i18n-ph="phAddress" autocomplete="off" autocapitalize="off" spellcheck="false" />
     </div>
+    <button class="top-btn zoom-btn" id="zoom-btn" data-i18n-title="tipZoomReset" hidden></button>
     <!-- opens the current page, proxied, in an about:blank tab -->
     <button class="top-btn" id="newtab-btn" data-i18n-title="tipOpenNew">
       <svg viewBox="0 -960 960 960" fill="currentColor"><path d="M180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h279v60H180v600h600v-279h60v279q0 24-18 42t-42 18H180Zm202-219-42-43 398-398H519v-60h321v321h-60v-218L382-339Z"/></svg>
+    </button>
+    <button class="top-btn" id="immersive-btn" data-i18n-title="immersive">
+      <svg viewBox="0 -960 960 960" fill="currentColor"><path d="M820-610v-130H690v-60h130q24 0 42 18t18 42v130h-60Zm-740 0v-130q0-24 18-42t42-18h130v60H140v130H80Zm610 450v-60h130v-130h60v130q0 24-18 42t-42 18H690Zm-550 0q-24 0-42-18t-18-42v-130h60v130h130v60H140Zm60-120v-400h560v400H200Zm60-60h440v-280H260v280Zm0 0v-280 280Z"/></svg>
     </button>
     <button class="top-btn" id="fullscreen-btn" data-i18n-title="tipFullscreen">
       <svg viewBox="0 -960 960 960" fill="currentColor"><path d="M120-120v-193h60v133h133v60H120Zm527 0v-60h133v-133h60v193H647ZM120-647v-193h193v60H180v133h-60Zm660 0v-133H647v-60h193v193h-60Z"/></svg>
@@ -73,7 +82,6 @@
       <div id="home-page">
         <img id="home-bg" alt="" />
         <div id="home-scrim"></div>
-        <canvas id="snow"></canvas>
         <div id="home-scroll">
         <div id="home-inner">
           <div id="wordmark" aria-label="pysium">pysium</div>
@@ -126,6 +134,11 @@
       </div>
       <div class="panel-body">
         <div id="shortcut-grid"></div>
+        <div id="sc-form" hidden>
+          <input id="sc-name" type="text" dir="auto" maxlength="30" data-i18n-ph="scName" autocomplete="off" />
+          <input id="sc-url" type="text" dir="ltr" placeholder="https://example.com" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <button class="btn" id="sc-save" type="button"><span data-i18n="save"></span></button>
+        </div>
       </div>
     </aside>
 
@@ -159,10 +172,6 @@
             <span data-i18n="bgUpload"></span>
           </button>
           <input type="file" id="bg-file" accept="image/*" hidden />
-          <div class="setting-row">
-            <div class="setting-label"><span class="setting-name" data-i18n="snowfall"></span></div>
-            <label class="switch"><input type="checkbox" id="snow-toggle" checked /><span class="slider"></span></label>
-          </div>
         </section>
 
         <section class="set-section">
@@ -229,9 +238,38 @@
           <button class="btn" id="clear-history-btn"><span data-i18n="clearHistory"></span></button>
         </section>
 
+        <section class="set-section">
+          <h3 data-i18n="secBackup"></h3>
+          <button class="btn" id="export-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><polyline points="7 11 12 16 17 11"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+            <span data-i18n="exportSettings"></span>
+          </button>
+          <button class="btn" id="import-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+            <span data-i18n="importSettings"></span>
+          </button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden />
+        </section>
+
       </div>
     </div>
     <div id="popup-backdrop"></div>
+  </div>
+</div>
+
+<!-- first visit: pick a language, then a welcome -->
+<div id="welcome" aria-hidden="true">
+  <div id="welcome-card" role="dialog" aria-modal="true">
+    <div class="wel-step" id="wel-step1">
+      <h2 id="wel-cycle"></h2>
+      <select id="wel-select"></select>
+    </div>
+    <div class="wel-step wel-hidden" id="wel-step2">
+      <div id="wel-small" data-i18n="welcomeTo"></div>
+      <div id="wel-big">pysium</div>
+      <button id="wel-go" type="button" data-i18n="letsGo"></button>
+      <div id="wel-hint" data-i18n="langHint"></div>
+    </div>
   </div>
 </div>
 

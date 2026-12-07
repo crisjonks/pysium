@@ -49,8 +49,12 @@ var I18N = {
     unitM: "m", secTheme: "Theme", themeCustom: "Custom color",
     tipRemove: "Remove", statLocalTime: "Local time", secBackground: "Background",
     bgUpload: "Upload your own image", bgNone: "No image", bgError: "Couldn't use that image",
-    snowfall: "Snowfall", quickJump: "Quick jump", palettePh: "Jump to a tab, site or action",
-    paletteSearch: "Search for “{q}”"
+    quickJump: "Quick jump", palettePh: "Jump to a tab, site or action", paletteSearch: "Search for “{q}”",
+    pickLanguage: "Pick a language", welcomeTo: "Welcome to", letsGo: "Let's go",
+    langHint: "You can change the language anytime in Settings", themeMatch: "Match background", addShortcut: "Add shortcut",
+    scName: "Name", save: "Save", immersive: "Hide toolbars",
+    tipZoomReset: "Reset zoom", secBackup: "Backup", exportSettings: "Export settings",
+    importSettings: "Import settings", importError: "Couldn't read that file"
   },
   es: {
     newTab: "Nueva pestaña", tipHome: "Inicio", tipBack: "Atrás",
@@ -69,8 +73,12 @@ var I18N = {
     unitM: "min", secTheme: "Tema", themeCustom: "Color personalizado",
     tipRemove: "Quitar", statLocalTime: "Hora local", secBackground: "Fondo",
     bgUpload: "Subir tu propia imagen", bgNone: "Sin imagen", bgError: "No se pudo usar esa imagen",
-    snowfall: "Nieve", quickJump: "Salto rápido", palettePh: "Ir a una pestaña, sitio o acción",
-    paletteSearch: "Buscar «{q}»"
+    quickJump: "Salto rápido", palettePh: "Ir a una pestaña, sitio o acción", paletteSearch: "Buscar «{q}»",
+    pickLanguage: "Elige un idioma", welcomeTo: "Te damos la bienvenida a", letsGo: "¡Vamos!",
+    langHint: "Puedes cambiar el idioma cuando quieras en Ajustes", themeMatch: "Igualar fondo", addShortcut: "Añadir acceso directo",
+    scName: "Nombre", save: "Guardar", immersive: "Ocultar barras",
+    tipZoomReset: "Restablecer zoom", secBackup: "Copia de seguridad", exportSettings: "Exportar ajustes",
+    importSettings: "Importar ajustes", importError: "No se pudo leer ese archivo"
   },
   fr: {
     newTab: "Nouvel onglet", tipHome: "Accueil", tipBack: "Précédent",
@@ -89,8 +97,12 @@ var I18N = {
     unitM: "min", secTheme: "Thème", themeCustom: "Couleur personnalisée",
     tipRemove: "Supprimer", statLocalTime: "Heure locale", secBackground: "Arrière-plan",
     bgUpload: "Importer votre propre image", bgNone: "Aucune image", bgError: "Impossible d'utiliser cette image",
-    snowfall: "Neige", quickJump: "Accès rapide", palettePh: "Aller à un onglet, un site ou une action",
-    paletteSearch: "Rechercher « {q} »"
+    quickJump: "Accès rapide", palettePh: "Aller à un onglet, un site ou une action", paletteSearch: "Rechercher « {q} »",
+    pickLanguage: "Choisissez une langue", welcomeTo: "Bienvenue sur", letsGo: "C'est parti",
+    langHint: "Vous pouvez changer de langue à tout moment dans les paramètres", themeMatch: "Assortir à l'arrière-plan", addShortcut: "Ajouter un raccourci",
+    scName: "Nom", save: "Enregistrer", immersive: "Masquer les barres",
+    tipZoomReset: "Réinitialiser le zoom", secBackup: "Sauvegarde", exportSettings: "Exporter les paramètres",
+    importSettings: "Importer les paramètres", importError: "Impossible de lire ce fichier"
   },
   de: {
     newTab: "Neuer Tab", tipHome: "Startseite", tipBack: "Zurück",
@@ -109,8 +121,12 @@ var I18N = {
     unitM: "Min.", secTheme: "Design", themeCustom: "Eigene Farbe",
     tipRemove: "Entfernen", statLocalTime: "Ortszeit", secBackground: "Hintergrund",
     bgUpload: "Eigenes Bild hochladen", bgNone: "Kein Bild", bgError: "Dieses Bild kann nicht verwendet werden",
-    snowfall: "Schneefall", quickJump: "Schnellsprung", palettePh: "Zu Tab, Seite oder Aktion springen",
-    paletteSearch: "Nach „{q}“ suchen"
+    quickJump: "Schnellsprung", palettePh: "Zu Tab, Seite oder Aktion springen", paletteSearch: "Nach „{q}“ suchen",
+    pickLanguage: "Wähle eine Sprache", welcomeTo: "Willkommen bei", letsGo: "Los geht's",
+    langHint: "Du kannst die Sprache jederzeit in den Einstellungen ändern", themeMatch: "An Hintergrund anpassen", addShortcut: "Verknüpfung hinzufügen",
+    scName: "Name", save: "Speichern", immersive: "Leisten ausblenden",
+    tipZoomReset: "Zoom zurücksetzen", secBackup: "Sicherung", exportSettings: "Einstellungen exportieren",
+    importSettings: "Einstellungen importieren", importError: "Datei konnte nicht gelesen werden"
   },
   pt: {
     newTab: "Nova guia", tipHome: "Início", tipBack: "Voltar",
@@ -129,8 +145,12 @@ var I18N = {
     unitM: "min", secTheme: "Tema", themeCustom: "Cor personalizada",
     tipRemove: "Remover", statLocalTime: "Hora local", secBackground: "Plano de fundo",
     bgUpload: "Enviar sua própria imagem", bgNone: "Sem imagem", bgError: "Não foi possível usar essa imagem",
-    snowfall: "Neve", quickJump: "Salto rápido", palettePh: "Ir para uma guia, site ou ação",
-    paletteSearch: "Pesquisar “{q}”"
+    quickJump: "Salto rápido", palettePh: "Ir para uma guia, site ou ação", paletteSearch: "Pesquisar “{q}”",
+    pickLanguage: "Escolha um idioma", welcomeTo: "Bem-vindo ao", letsGo: "Vamos lá",
+    langHint: "Você pode mudar o idioma a qualquer momento nas Configurações", themeMatch: "Combinar com o fundo", addShortcut: "Adicionar atalho",
+    scName: "Nome", save: "Salvar", immersive: "Ocultar barras",
+    tipZoomReset: "Redefinir zoom", secBackup: "Backup", exportSettings: "Exportar configurações",
+    importSettings: "Importar configurações", importError: "Não foi possível ler esse arquivo"
   },
   it: {
     newTab: "Nuova scheda", tipHome: "Home", tipBack: "Indietro",
@@ -149,8 +169,12 @@ var I18N = {
     unitM: "min", secTheme: "Tema", themeCustom: "Colore personalizzato",
     tipRemove: "Rimuovi", statLocalTime: "Ora locale", secBackground: "Sfondo",
     bgUpload: "Carica la tua immagine", bgNone: "Nessuna immagine", bgError: "Impossibile usare questa immagine",
-    snowfall: "Neve", quickJump: "Salto rapido", palettePh: "Vai a una scheda, un sito o un'azione",
-    paletteSearch: "Cerca “{q}”"
+    quickJump: "Salto rapido", palettePh: "Vai a una scheda, un sito o un'azione", paletteSearch: "Cerca “{q}”",
+    pickLanguage: "Scegli una lingua", welcomeTo: "Benvenuto su", letsGo: "Andiamo",
+    langHint: "Puoi cambiare lingua in qualsiasi momento dalle Impostazioni", themeMatch: "Abbina allo sfondo", addShortcut: "Aggiungi scorciatoia",
+    scName: "Nome", save: "Salva", immersive: "Nascondi barre",
+    tipZoomReset: "Reimposta zoom", secBackup: "Backup", exportSettings: "Esporta impostazioni",
+    importSettings: "Importa impostazioni", importError: "Impossibile leggere il file"
   },
   nl: {
     newTab: "Nieuw tabblad", tipHome: "Startpagina", tipBack: "Terug",
@@ -169,8 +193,12 @@ var I18N = {
     unitM: "min", secTheme: "Thema", themeCustom: "Eigen kleur",
     tipRemove: "Verwijderen", statLocalTime: "Lokale tijd", secBackground: "Achtergrond",
     bgUpload: "Eigen afbeelding uploaden", bgNone: "Geen afbeelding", bgError: "Kan deze afbeelding niet gebruiken",
-    snowfall: "Sneeuwval", quickJump: "Snel springen", palettePh: "Ga naar een tabblad, site of actie",
-    paletteSearch: "Zoek naar “{q}”"
+    quickJump: "Snel springen", palettePh: "Ga naar een tabblad, site of actie", paletteSearch: "Zoek naar “{q}”",
+    pickLanguage: "Kies een taal", welcomeTo: "Welkom bij", letsGo: "Aan de slag",
+    langHint: "Je kunt de taal altijd wijzigen in Instellingen", themeMatch: "Passend bij achtergrond", addShortcut: "Snelkoppeling toevoegen",
+    scName: "Naam", save: "Opslaan", immersive: "Balken verbergen",
+    tipZoomReset: "Zoom herstellen", secBackup: "Back-up", exportSettings: "Instellingen exporteren",
+    importSettings: "Instellingen importeren", importError: "Kan dat bestand niet lezen"
   },
   ru: {
     newTab: "Новая вкладка", tipHome: "Главная", tipBack: "Назад",
@@ -189,8 +217,12 @@ var I18N = {
     unitM: "мин", secTheme: "Тема", themeCustom: "Свой цвет",
     tipRemove: "Удалить", statLocalTime: "Местное время", secBackground: "Фон",
     bgUpload: "Загрузить своё изображение", bgNone: "Без изображения", bgError: "Не удалось использовать это изображение",
-    snowfall: "Снегопад", quickJump: "Быстрый переход", palettePh: "Перейти к вкладке, сайту или действию",
-    paletteSearch: "Искать «{q}»"
+    quickJump: "Быстрый переход", palettePh: "Перейти к вкладке, сайту или действию", paletteSearch: "Искать «{q}»",
+    pickLanguage: "Выберите язык", welcomeTo: "Добро пожаловать в", letsGo: "Поехали",
+    langHint: "Язык можно в любой момент изменить в настройках", themeMatch: "Под цвет фона", addShortcut: "Добавить ярлык",
+    scName: "Название", save: "Сохранить", immersive: "Скрыть панели",
+    tipZoomReset: "Сбросить масштаб", secBackup: "Резервная копия", exportSettings: "Экспорт настроек",
+    importSettings: "Импорт настроек", importError: "Не удалось прочитать файл"
   },
   zh: {
     newTab: "新标签页", tipHome: "主页", tipBack: "后退",
@@ -209,8 +241,12 @@ var I18N = {
     unitM: "分钟", secTheme: "主题", themeCustom: "自定义颜色",
     tipRemove: "移除", statLocalTime: "本地时间", secBackground: "背景",
     bgUpload: "上传自己的图片", bgNone: "无图片", bgError: "无法使用该图片",
-    snowfall: "飘雪", quickJump: "快速跳转", palettePh: "跳转到标签页、网站或操作",
-    paletteSearch: "搜索“{q}”"
+    quickJump: "快速跳转", palettePh: "跳转到标签页、网站或操作", paletteSearch: "搜索“{q}”",
+    pickLanguage: "选择语言", welcomeTo: "欢迎使用", letsGo: "开始吧",
+    langHint: "你可以随时在设置中更改语言", themeMatch: "匹配背景", addShortcut: "添加快捷方式",
+    scName: "名称", save: "保存", immersive: "隐藏工具栏",
+    tipZoomReset: "重置缩放", secBackup: "备份", exportSettings: "导出设置",
+    importSettings: "导入设置", importError: "无法读取该文件"
   },
   ja: {
     newTab: "新しいタブ", tipHome: "ホーム", tipBack: "戻る",
@@ -229,8 +265,12 @@ var I18N = {
     unitM: "分", secTheme: "テーマ", themeCustom: "カスタムカラー",
     tipRemove: "削除", statLocalTime: "現地時刻", secBackground: "背景",
     bgUpload: "自分の画像をアップロード", bgNone: "画像なし", bgError: "この画像は使用できません",
-    snowfall: "雪", quickJump: "クイックジャンプ", palettePh: "タブ、サイト、操作に移動",
-    paletteSearch: "「{q}」を検索"
+    quickJump: "クイックジャンプ", palettePh: "タブ、サイト、操作に移動", paletteSearch: "「{q}」を検索",
+    pickLanguage: "言語を選択", welcomeTo: "ようこそ", letsGo: "はじめる",
+    langHint: "言語はいつでも設定から変更できます", themeMatch: "背景に合わせる", addShortcut: "ショートカットを追加",
+    scName: "名前", save: "保存", immersive: "ツールバーを隠す",
+    tipZoomReset: "ズームをリセット", secBackup: "バックアップ", exportSettings: "設定をエクスポート",
+    importSettings: "設定をインポート", importError: "ファイルを読み込めませんでした"
   },
   ko: {
     newTab: "새 탭", tipHome: "홈", tipBack: "뒤로",
@@ -249,8 +289,12 @@ var I18N = {
     unitM: "분", secTheme: "테마", themeCustom: "사용자 지정 색상",
     tipRemove: "삭제", statLocalTime: "현지 시간", secBackground: "배경",
     bgUpload: "내 이미지 업로드", bgNone: "이미지 없음", bgError: "이 이미지를 사용할 수 없습니다",
-    snowfall: "눈 내리기", quickJump: "빠른 이동", palettePh: "탭, 사이트 또는 작업으로 이동",
-    paletteSearch: "“{q}” 검색"
+    quickJump: "빠른 이동", palettePh: "탭, 사이트 또는 작업으로 이동", paletteSearch: "“{q}” 검색",
+    pickLanguage: "언어를 선택하세요", welcomeTo: "환영합니다", letsGo: "시작하기",
+    langHint: "언어는 언제든지 설정에서 변경할 수 있습니다", themeMatch: "배경에 맞추기", addShortcut: "바로가기 추가",
+    scName: "이름", save: "저장", immersive: "도구 모음 숨기기",
+    tipZoomReset: "확대/축소 초기화", secBackup: "백업", exportSettings: "설정 내보내기",
+    importSettings: "설정 가져오기", importError: "파일을 읽을 수 없습니다"
   },
   ar: {
     newTab: "علامة تبويب جديدة", tipHome: "الرئيسية", tipBack: "رجوع",
@@ -269,8 +313,12 @@ var I18N = {
     unitM: "د", secTheme: "المظهر", themeCustom: "لون مخصص",
     tipRemove: "إزالة", statLocalTime: "الوقت المحلي", secBackground: "الخلفية",
     bgUpload: "رفع صورتك الخاصة", bgNone: "بلا صورة", bgError: "تعذّر استخدام هذه الصورة",
-    snowfall: "تساقط الثلج", quickJump: "انتقال سريع", palettePh: "انتقل إلى علامة تبويب أو موقع أو إجراء",
-    paletteSearch: "ابحث عن «{q}»"
+    quickJump: "انتقال سريع", palettePh: "انتقل إلى علامة تبويب أو موقع أو إجراء", paletteSearch: "ابحث عن «{q}»",
+    pickLanguage: "اختر لغة", welcomeTo: "مرحبًا بك في", letsGo: "هيا بنا",
+    langHint: "يمكنك تغيير اللغة في أي وقت من الإعدادات", themeMatch: "مطابقة الخلفية", addShortcut: "إضافة اختصار",
+    scName: "الاسم", save: "حفظ", immersive: "إخفاء الأشرطة",
+    tipZoomReset: "إعادة ضبط التكبير", secBackup: "النسخ الاحتياطي", exportSettings: "تصدير الإعدادات",
+    importSettings: "استيراد الإعدادات", importError: "تعذّرت قراءة هذا الملف"
   },
   hi: {
     newTab: "नया टैब", tipHome: "होम", tipBack: "पीछे",
@@ -289,8 +337,12 @@ var I18N = {
     unitM: "मि", secTheme: "थीम", themeCustom: "कस्टम रंग",
     tipRemove: "हटाएँ", statLocalTime: "स्थानीय समय", secBackground: "बैकग्राउंड",
     bgUpload: "अपनी इमेज अपलोड करें", bgNone: "कोई इमेज नहीं", bgError: "यह इमेज इस्तेमाल नहीं की जा सकी",
-    snowfall: "बर्फबारी", quickJump: "क्विक जंप", palettePh: "टैब, साइट या एक्शन पर जाएँ",
-    paletteSearch: "“{q}” खोजें"
+    quickJump: "क्विक जंप", palettePh: "टैब, साइट या एक्शन पर जाएँ", paletteSearch: "“{q}” खोजें",
+    pickLanguage: "भाषा चुनें", welcomeTo: "स्वागत है", letsGo: "चलिए शुरू करें",
+    langHint: "आप कभी भी सेटिंग में जाकर भाषा बदल सकते हैं", themeMatch: "बैकग्राउंड से मिलाएँ", addShortcut: "शॉर्टकट जोड़ें",
+    scName: "नाम", save: "सहेजें", immersive: "टूलबार छिपाएँ",
+    tipZoomReset: "ज़ूम रीसेट करें", secBackup: "बैकअप", exportSettings: "सेटिंग निर्यात करें",
+    importSettings: "सेटिंग आयात करें", importError: "वह फ़ाइल पढ़ी नहीं जा सकी"
   },
   tr: {
     newTab: "Yeni sekme", tipHome: "Ana sayfa", tipBack: "Geri",
@@ -309,8 +361,12 @@ var I18N = {
     unitM: "dk", secTheme: "Tema", themeCustom: "Özel renk",
     tipRemove: "Kaldır", statLocalTime: "Yerel saat", secBackground: "Arka plan",
     bgUpload: "Kendi görselini yükle", bgNone: "Görsel yok", bgError: "Bu görsel kullanılamadı",
-    snowfall: "Kar yağışı", quickJump: "Hızlı geçiş", palettePh: "Bir sekmeye, siteye veya eyleme git",
-    paletteSearch: "“{q}” ara"
+    quickJump: "Hızlı geçiş", palettePh: "Bir sekmeye, siteye veya eyleme git", paletteSearch: "“{q}” ara",
+    pickLanguage: "Bir dil seç", welcomeTo: "Hoş geldin", letsGo: "Hadi başlayalım",
+    langHint: "Dili istediğin zaman Ayarlar'dan değiştirebilirsin", themeMatch: "Arka planla eşleştir", addShortcut: "Kısayol ekle",
+    scName: "Ad", save: "Kaydet", immersive: "Araç çubuklarını gizle",
+    tipZoomReset: "Yakınlaştırmayı sıfırla", secBackup: "Yedekleme", exportSettings: "Ayarları dışa aktar",
+    importSettings: "Ayarları içe aktar", importError: "Dosya okunamadı"
   },
   pl: {
     newTab: "Nowa karta", tipHome: "Strona główna", tipBack: "Wstecz",
@@ -329,8 +385,12 @@ var I18N = {
     toFull: "{t} do pełna", left: "zostało {t}", unitH: "godz.",
     unitM: "min", statLocalTime: "Czas lokalny", secBackground: "Tło",
     bgUpload: "Prześlij własny obraz", bgNone: "Brak obrazu", bgError: "Nie można użyć tego obrazu",
-    snowfall: "Śnieg", quickJump: "Szybkie przejście", palettePh: "Przejdź do karty, strony lub akcji",
-    paletteSearch: "Szukaj „{q}”"
+    quickJump: "Szybkie przejście", palettePh: "Przejdź do karty, strony lub akcji", paletteSearch: "Szukaj „{q}”",
+    pickLanguage: "Wybierz język", welcomeTo: "Witaj w", letsGo: "Zaczynajmy",
+    langHint: "Język możesz zmienić w dowolnym momencie w Ustawieniach", themeMatch: "Dopasuj do tła", addShortcut: "Dodaj skrót",
+    scName: "Nazwa", save: "Zapisz", immersive: "Ukryj paski",
+    tipZoomReset: "Resetuj powiększenie", secBackup: "Kopia zapasowa", exportSettings: "Eksportuj ustawienia",
+    importSettings: "Importuj ustawienia", importError: "Nie można odczytać tego pliku"
   },
   uk: {
     newTab: "Нова вкладка", tipHome: "Головна", tipBack: "Назад",
@@ -349,8 +409,12 @@ var I18N = {
     toFull: "{t} до повного", left: "залишилось {t}", unitH: "год",
     unitM: "хв", statLocalTime: "Місцевий час", secBackground: "Тло",
     bgUpload: "Завантажити власне зображення", bgNone: "Без зображення", bgError: "Не вдалося використати це зображення",
-    snowfall: "Снігопад", quickJump: "Швидкий перехід", palettePh: "Перейти до вкладки, сайту або дії",
-    paletteSearch: "Шукати «{q}»"
+    quickJump: "Швидкий перехід", palettePh: "Перейти до вкладки, сайту або дії", paletteSearch: "Шукати «{q}»",
+    pickLanguage: "Оберіть мову", welcomeTo: "Ласкаво просимо до", letsGo: "Починаймо",
+    langHint: "Мову можна змінити будь-коли в налаштуваннях", themeMatch: "Підібрати до тла", addShortcut: "Додати ярлик",
+    scName: "Назва", save: "Зберегти", immersive: "Сховати панелі",
+    tipZoomReset: "Скинути масштаб", secBackup: "Резервна копія", exportSettings: "Експорт налаштувань",
+    importSettings: "Імпорт налаштувань", importError: "Не вдалося прочитати файл"
   },
   vi: {
     newTab: "Thẻ mới", tipHome: "Trang chủ", tipBack: "Quay lại",
@@ -369,8 +433,12 @@ var I18N = {
     toFull: "{t} nữa đầy", left: "còn {t}", unitH: "giờ",
     unitM: "phút", statLocalTime: "Giờ địa phương", secBackground: "Hình nền",
     bgUpload: "Tải lên ảnh của bạn", bgNone: "Không có ảnh", bgError: "Không thể dùng ảnh này",
-    snowfall: "Tuyết rơi", quickJump: "Chuyển nhanh", palettePh: "Đến thẻ, trang hoặc hành động",
-    paletteSearch: "Tìm “{q}”"
+    quickJump: "Chuyển nhanh", palettePh: "Đến thẻ, trang hoặc hành động", paletteSearch: "Tìm “{q}”",
+    pickLanguage: "Chọn ngôn ngữ", welcomeTo: "Chào mừng đến với", letsGo: "Bắt đầu thôi",
+    langHint: "Bạn có thể đổi ngôn ngữ bất cứ lúc nào trong Cài đặt", themeMatch: "Khớp với hình nền", addShortcut: "Thêm lối tắt",
+    scName: "Tên", save: "Lưu", immersive: "Ẩn thanh công cụ",
+    tipZoomReset: "Đặt lại thu phóng", secBackup: "Sao lưu", exportSettings: "Xuất cài đặt",
+    importSettings: "Nhập cài đặt", importError: "Không thể đọc tệp đó"
   },
   id: {
     newTab: "Tab baru", tipHome: "Beranda", tipBack: "Kembali",
@@ -389,8 +457,12 @@ var I18N = {
     toFull: "{t} lagi penuh", left: "sisa {t}", unitH: "j",
     unitM: "mnt", statLocalTime: "Waktu lokal", secBackground: "Latar belakang",
     bgUpload: "Unggah gambar Anda sendiri", bgNone: "Tanpa gambar", bgError: "Gambar tersebut tidak dapat digunakan",
-    snowfall: "Salju", quickJump: "Lompat cepat", palettePh: "Buka tab, situs, atau tindakan",
-    paletteSearch: "Cari “{q}”"
+    quickJump: "Lompat cepat", palettePh: "Buka tab, situs, atau tindakan", paletteSearch: "Cari “{q}”",
+    pickLanguage: "Pilih bahasa", welcomeTo: "Selamat datang di", letsGo: "Ayo mulai",
+    langHint: "Anda dapat mengubah bahasa kapan saja di Pengaturan", themeMatch: "Sesuaikan dengan latar", addShortcut: "Tambah pintasan",
+    scName: "Nama", save: "Simpan", immersive: "Sembunyikan bilah",
+    tipZoomReset: "Setel ulang zoom", secBackup: "Cadangan", exportSettings: "Ekspor pengaturan",
+    importSettings: "Impor pengaturan", importError: "Tidak dapat membaca file itu"
   },
   th: {
     newTab: "แท็บใหม่", tipHome: "หน้าแรก", tipBack: "ย้อนกลับ",
@@ -409,8 +481,12 @@ var I18N = {
     toFull: "อีก {t} จะเต็ม", left: "เหลือ {t}", unitH: "ชม.",
     unitM: "นาที", statLocalTime: "เวลาท้องถิ่น", secBackground: "พื้นหลัง",
     bgUpload: "อัปโหลดรูปภาพของคุณเอง", bgNone: "ไม่มีรูปภาพ", bgError: "ไม่สามารถใช้รูปภาพนี้ได้",
-    snowfall: "หิมะตก", quickJump: "ข้ามไปด่วน", palettePh: "ไปที่แท็บ เว็บไซต์ หรือการดำเนินการ",
-    paletteSearch: "ค้นหา “{q}”"
+    quickJump: "ข้ามไปด่วน", palettePh: "ไปที่แท็บ เว็บไซต์ หรือการดำเนินการ", paletteSearch: "ค้นหา “{q}”",
+    pickLanguage: "เลือกภาษา", welcomeTo: "ยินดีต้อนรับสู่", letsGo: "เริ่มกันเลย",
+    langHint: "คุณเปลี่ยนภาษาได้ทุกเมื่อในการตั้งค่า", themeMatch: "ให้เข้ากับพื้นหลัง", addShortcut: "เพิ่มทางลัด",
+    scName: "ชื่อ", save: "บันทึก", immersive: "ซ่อนแถบเครื่องมือ",
+    tipZoomReset: "รีเซ็ตการซูม", secBackup: "การสำรองข้อมูล", exportSettings: "ส่งออกการตั้งค่า",
+    importSettings: "นำเข้าการตั้งค่า", importError: "ไม่สามารถอ่านไฟล์นั้นได้"
   },
   sv: {
     newTab: "Ny flik", tipHome: "Startsida", tipBack: "Tillbaka",
@@ -429,8 +505,12 @@ var I18N = {
     toFull: "{t} till fullt", left: "{t} kvar", unitH: "tim",
     unitM: "min", statLocalTime: "Lokal tid", secBackground: "Bakgrund",
     bgUpload: "Ladda upp egen bild", bgNone: "Ingen bild", bgError: "Det gick inte att använda bilden",
-    snowfall: "Snöfall", quickJump: "Snabbhopp", palettePh: "Hoppa till en flik, webbplats eller åtgärd",
-    paletteSearch: "Sök efter ”{q}”"
+    quickJump: "Snabbhopp", palettePh: "Hoppa till en flik, webbplats eller åtgärd", paletteSearch: "Sök efter ”{q}”",
+    pickLanguage: "Välj ett språk", welcomeTo: "Välkommen till", letsGo: "Nu kör vi",
+    langHint: "Du kan ändra språk när som helst i Inställningar", themeMatch: "Matcha bakgrunden", addShortcut: "Lägg till genväg",
+    scName: "Namn", save: "Spara", immersive: "Dölj verktygsfält",
+    tipZoomReset: "Återställ zoom", secBackup: "Säkerhetskopia", exportSettings: "Exportera inställningar",
+    importSettings: "Importera inställningar", importError: "Det gick inte att läsa filen"
   },
   el: {
     newTab: "Νέα καρτέλα", tipHome: "Αρχική", tipBack: "Πίσω",
@@ -449,8 +529,12 @@ var I18N = {
     toFull: "{t} για πλήρη φόρτιση", left: "απομένουν {t}", unitH: "ώ",
     unitM: "λ", statLocalTime: "Τοπική ώρα", secBackground: "Φόντο",
     bgUpload: "Μεταφόρτωση δικής σας εικόνας", bgNone: "Χωρίς εικόνα", bgError: "Δεν ήταν δυνατή η χρήση αυτής της εικόνας",
-    snowfall: "Χιονόπτωση", quickJump: "Γρήγορη μετάβαση", palettePh: "Μετάβαση σε καρτέλα, ιστότοπο ή ενέργεια",
-    paletteSearch: "Αναζήτηση «{q}»"
+    quickJump: "Γρήγορη μετάβαση", palettePh: "Μετάβαση σε καρτέλα, ιστότοπο ή ενέργεια", paletteSearch: "Αναζήτηση «{q}»",
+    pickLanguage: "Επιλέξτε γλώσσα", welcomeTo: "Καλώς ήρθατε στο", letsGo: "Πάμε",
+    langHint: "Μπορείτε να αλλάξετε τη γλώσσα οποιαδήποτε στιγμή από τις Ρυθμίσεις", themeMatch: "Προσαρμογή στο φόντο", addShortcut: "Προσθήκη συντόμευσης",
+    scName: "Όνομα", save: "Αποθήκευση", immersive: "Απόκρυψη γραμμών εργαλείων",
+    tipZoomReset: "Επαναφορά ζουμ", secBackup: "Αντίγραφο ασφαλείας", exportSettings: "Εξαγωγή ρυθμίσεων",
+    importSettings: "Εισαγωγή ρυθμίσεων", importError: "Δεν ήταν δυνατή η ανάγνωση του αρχείου"
   },
   he: {
     newTab: "כרטיסייה חדשה", tipHome: "דף הבית", tipBack: "אחורה",
@@ -469,8 +553,12 @@ var I18N = {
     toFull: "{t} עד לטעינה מלאה", left: "נותרו {t}", unitH: "שע׳",
     unitM: "דק׳", statLocalTime: "שעה מקומית", secBackground: "רקע",
     bgUpload: "העלאת תמונה משלך", bgNone: "ללא תמונה", bgError: "לא ניתן להשתמש בתמונה זו",
-    snowfall: "שלג", quickJump: "מעבר מהיר", palettePh: "מעבר לכרטיסייה, לאתר או לפעולה",
-    paletteSearch: "חיפוש “{q}”"
+    quickJump: "מעבר מהיר", palettePh: "מעבר לכרטיסייה, לאתר או לפעולה", paletteSearch: "חיפוש “{q}”",
+    pickLanguage: "בחרו שפה", welcomeTo: "ברוכים הבאים אל", letsGo: "יוצאים לדרך",
+    langHint: "אפשר לשנות את השפה בכל עת בהגדרות", themeMatch: "התאמה לרקע", addShortcut: "הוספת קיצור דרך",
+    scName: "שם", save: "שמירה", immersive: "הסתרת סרגלים",
+    tipZoomReset: "איפוס זום", secBackup: "גיבוי", exportSettings: "ייצוא הגדרות",
+    importSettings: "ייבוא הגדרות", importError: "לא ניתן לקרוא את הקובץ"
   },
   cs: {
     newTab: "Nová karta", tipHome: "Domů", tipBack: "Zpět",
@@ -489,8 +577,12 @@ var I18N = {
     toFull: "{t} do plného nabití", left: "zbývá {t}", unitH: "h",
     unitM: "min", statLocalTime: "Místní čas", secBackground: "Pozadí",
     bgUpload: "Nahrát vlastní obrázek", bgNone: "Bez obrázku", bgError: "Tento obrázek nelze použít",
-    snowfall: "Sněžení", quickJump: "Rychlý přechod", palettePh: "Přejít na kartu, web nebo akci",
-    paletteSearch: "Hledat „{q}“"
+    quickJump: "Rychlý přechod", palettePh: "Přejít na kartu, web nebo akci", paletteSearch: "Hledat „{q}“",
+    pickLanguage: "Vyberte jazyk", welcomeTo: "Vítejte v", letsGo: "Jdeme na to",
+    langHint: "Jazyk můžete kdykoli změnit v Nastavení", themeMatch: "Přizpůsobit pozadí", addShortcut: "Přidat zástupce",
+    scName: "Název", save: "Uložit", immersive: "Skrýt lišty",
+    tipZoomReset: "Obnovit zvětšení", secBackup: "Záloha", exportSettings: "Exportovat nastavení",
+    importSettings: "Importovat nastavení", importError: "Soubor nelze přečíst"
   },
   ro: {
     newTab: "Filă nouă", tipHome: "Acasă", tipBack: "Înapoi",
@@ -509,8 +601,12 @@ var I18N = {
     toFull: "{t} până la încărcare completă", left: "mai are {t}", unitH: "h",
     unitM: "min", statLocalTime: "Ora locală", secBackground: "Fundal",
     bgUpload: "Încarcă propria imagine", bgNone: "Fără imagine", bgError: "Imaginea nu a putut fi folosită",
-    snowfall: "Ninsoare", quickJump: "Salt rapid", palettePh: "Sari la o filă, un site sau o acțiune",
-    paletteSearch: "Caută „{q}”"
+    quickJump: "Salt rapid", palettePh: "Sari la o filă, un site sau o acțiune", paletteSearch: "Caută „{q}”",
+    pickLanguage: "Alege o limbă", welcomeTo: "Bun venit la", letsGo: "Hai să începem",
+    langHint: "Poți schimba limba oricând din Setări", themeMatch: "Potrivește cu fundalul", addShortcut: "Adaugă comandă rapidă",
+    scName: "Nume", save: "Salvează", immersive: "Ascunde barele",
+    tipZoomReset: "Resetează zoom-ul", secBackup: "Copie de rezervă", exportSettings: "Exportă setările",
+    importSettings: "Importă setările", importError: "Fișierul nu a putut fi citit"
   },
   hu: {
     newTab: "Új lap", tipHome: "Kezdőlap", tipBack: "Vissza",
@@ -529,8 +625,12 @@ var I18N = {
     toFull: "{t} a teljes töltésig", left: "{t} van hátra", unitH: "ó",
     unitM: "p", statLocalTime: "Helyi idő", secBackground: "Háttér",
     bgUpload: "Saját kép feltöltése", bgNone: "Nincs kép", bgError: "Ez a kép nem használható",
-    snowfall: "Havazás", quickJump: "Gyorsugrás", palettePh: "Ugrás laphoz, oldalhoz vagy művelethez",
-    paletteSearch: "Keresés: „{q}”"
+    quickJump: "Gyorsugrás", palettePh: "Ugrás laphoz, oldalhoz vagy művelethez", paletteSearch: "Keresés: „{q}”",
+    pickLanguage: "Válassz nyelvet", welcomeTo: "Üdvözlünk itt:", letsGo: "Kezdjük",
+    langHint: "A nyelvet bármikor megváltoztathatod a Beállításokban", themeMatch: "Illesztés a háttérhez", addShortcut: "Gyorsparancs hozzáadása",
+    scName: "Név", save: "Mentés", immersive: "Eszköztárak elrejtése",
+    tipZoomReset: "Nagyítás visszaállítása", secBackup: "Biztonsági mentés", exportSettings: "Beállítások exportálása",
+    importSettings: "Beállítások importálása", importError: "A fájl nem olvasható"
   },
   fa: {
     newTab: "زبانه جدید", tipHome: "خانه", tipBack: "عقب",
@@ -549,8 +649,12 @@ var I18N = {
     toFull: "{t} تا شارژ کامل", left: "{t} باقی مانده", unitH: "ساعت",
     unitM: "دقیقه", statLocalTime: "زمان محلی", secBackground: "پس‌زمینه",
     bgUpload: "بارگذاری تصویر خودتان", bgNone: "بدون تصویر", bgError: "استفاده از این تصویر ممکن نشد",
-    snowfall: "بارش برف", quickJump: "پرش سریع", palettePh: "رفتن به زبانه، سایت یا اقدام",
-    paletteSearch: "جستجوی «{q}»"
+    quickJump: "پرش سریع", palettePh: "رفتن به زبانه، سایت یا اقدام", paletteSearch: "جستجوی «{q}»",
+    pickLanguage: "یک زبان انتخاب کنید", welcomeTo: "خوش آمدید به", letsGo: "بزن بریم",
+    langHint: "هر زمان می‌توانید زبان را در تنظیمات تغییر دهید", themeMatch: "هماهنگ با پس‌زمینه", addShortcut: "افزودن میان‌بر",
+    scName: "نام", save: "ذخیره", immersive: "پنهان کردن نوارها",
+    tipZoomReset: "بازنشانی بزرگ‌نمایی", secBackup: "پشتیبان‌گیری", exportSettings: "برون‌ریزی تنظیمات",
+    importSettings: "درون‌ریزی تنظیمات", importError: "خواندن آن فایل ممکن نشد"
   },
   bn: {
     newTab: "নতুন ট্যাব", tipHome: "হোম", tipBack: "পেছনে",
@@ -569,8 +673,12 @@ var I18N = {
     toFull: "পূর্ণ হতে {t}", left: "{t} বাকি", unitH: "ঘ.",
     unitM: "মি.", statLocalTime: "স্থানীয় সময়", secBackground: "ব্যাকগ্রাউন্ড",
     bgUpload: "নিজের ছবি আপলোড করুন", bgNone: "কোনো ছবি নয়", bgError: "এই ছবিটি ব্যবহার করা গেল না",
-    snowfall: "তুষারপাত", quickJump: "কুইক জাম্প", palettePh: "ট্যাব, সাইট বা অ্যাকশনে যান",
-    paletteSearch: "“{q}” অনুসন্ধান করুন"
+    quickJump: "কুইক জাম্প", palettePh: "ট্যাব, সাইট বা অ্যাকশনে যান", paletteSearch: "“{q}” অনুসন্ধান করুন",
+    pickLanguage: "একটি ভাষা বেছে নিন", welcomeTo: "স্বাগতম", letsGo: "চলুন শুরু করি",
+    langHint: "আপনি যেকোনো সময় সেটিংসে ভাষা বদলাতে পারবেন", themeMatch: "ব্যাকগ্রাউন্ডের সাথে মেলান", addShortcut: "শর্টকাট যোগ করুন",
+    scName: "নাম", save: "সংরক্ষণ", immersive: "টুলবার লুকান",
+    tipZoomReset: "জুম রিসেট করুন", secBackup: "ব্যাকআপ", exportSettings: "সেটিংস এক্সপোর্ট করুন",
+    importSettings: "সেটিংস ইমপোর্ট করুন", importError: "ফাইলটি পড়া যায়নি"
   },
   fil: {
     newTab: "Bagong tab", tipHome: "Home", tipBack: "Bumalik",
@@ -589,7 +697,11 @@ var I18N = {
     toFull: "{t} bago mapuno", left: "{t} ang natitira", unitH: "oras",
     unitM: "min", statLocalTime: "Lokal na oras", secBackground: "Background",
     bgUpload: "I-upload ang sarili mong larawan", bgNone: "Walang larawan", bgError: "Hindi magamit ang larawang iyon",
-    snowfall: "Pag-ulan ng niyebe", quickJump: "Mabilis na lipat", palettePh: "Pumunta sa tab, site, o aksyon",
-    paletteSearch: "Hanapin ang “{q}”"
+    quickJump: "Mabilis na lipat", palettePh: "Pumunta sa tab, site, o aksyon", paletteSearch: "Hanapin ang “{q}”",
+    pickLanguage: "Pumili ng wika", welcomeTo: "Maligayang pagdating sa", letsGo: "Simulan na natin",
+    langHint: "Maaari mong palitan ang wika anumang oras sa Mga Setting", themeMatch: "Itugma sa background", addShortcut: "Magdagdag ng shortcut",
+    scName: "Pangalan", save: "I-save", immersive: "Itago ang mga toolbar",
+    tipZoomReset: "I-reset ang zoom", secBackup: "Backup", exportSettings: "I-export ang mga setting",
+    importSettings: "I-import ang mga setting", importError: "Hindi mabasa ang file na iyon"
   }
 };
